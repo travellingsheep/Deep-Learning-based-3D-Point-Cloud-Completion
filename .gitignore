@@ -1,0 +1,30 @@
+# 数据集（约 26 GB），仅保留说明文档
+data/*
+!data/README.md
+
+# 点云与缓存
+*.pcd
+*.ply
+*.h5
+*.hdf5
+*.npy
+*.npz
+
+# 训练产物
+checkpoints/
+logs/
+runs/
+*.pth
+*.pt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
