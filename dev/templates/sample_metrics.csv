@@ -1,0 +1,1 @@
+run_id,split,epoch,taxonomy_id,model_id,view_id,checkpoint_path,input_count,prediction_count,gt_count,cd_l1_raw,cd_l2_raw,fscore,precision,recall,emd_raw,pointcloud_path,triptych_path,error_image_path

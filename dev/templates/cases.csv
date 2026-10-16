@@ -1,0 +1,1 @@
+run_id,split,epoch,taxonomy_id,model_id,view_id,case_type,case_rank,selection_metric,selection_direction,selection_scope,cd_l1_raw,cd_l2_raw,fscore,precision,recall,checkpoint_path,pointcloud_path,triptych_path,error_image_path,tags,analysis

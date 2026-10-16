@@ -1,0 +1,25 @@
+{
+  "run_id": "REPLACE_RUN_ID",
+  "model": {
+    "NAME": "PCN",
+    "num_pred": 16384,
+    "encoder_channel": 1024
+  },
+  "checkpoints": [
+    {
+      "path": "../ckpt-best.pth",
+      "epoch": null,
+      "role": "best"
+    },
+    {
+      "path": "../ckpt-last.pth",
+      "epoch": null,
+      "role": "last"
+    },
+    {
+      "path": "checkpoints/epoch_REPLACE_EPOCH.pth",
+      "epoch": null,
+      "role": "epoch"
+    }
+  ]
+}

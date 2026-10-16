@@ -1,0 +1,225 @@
+{
+  "dataset_root": "E:\\pcn_dataset\\ShapeNetCompletion",
+  "python_executable": "E:\\miniconda3\\envs\\cv_practice\\python.exe",
+  "numpy_version": "2.2.6",
+  "seed": 20261015,
+  "models_per_category_per_split": 3,
+  "sampled_models": 72,
+  "sampled_partial_views": 240,
+  "pcd_format": "ASCII XYZ float32",
+  "coordinate_transform": "none; raw file coordinates preserved",
+  "statistics": {
+    "complete": {
+      "files": 72,
+      "count": {
+        "min": 16384.0,
+        "median": 16384.0,
+        "max": 16384.0
+      },
+      "zero_count": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "bbox_longest_edge": {
+        "min": 0.603711724281311,
+        "median": 0.7951090186834335,
+        "max": 0.9662969708442688
+      },
+      "bbox_diagonal": {
+        "min": 0.983097902697863,
+        "median": 0.9997057372392104,
+        "max": 1.0000013238263095
+      },
+      "bbox_center_norm": {
+        "min": 0.0,
+        "median": 0.00018306857137840552,
+        "max": 0.008672416833393645
+      },
+      "centroid_norm": {
+        "min": 0.009332910259232524,
+        "median": 0.048480766238125174,
+        "max": 0.2884651306969422
+      },
+      "radius_origin": {
+        "min": 0.3289965235303014,
+        "median": 0.4822147037878419,
+        "max": 0.4997278183481682
+      },
+      "radius_centroid": {
+        "min": 0.3718266637110213,
+        "median": 0.49999818978110755,
+        "max": 0.7731319392621635
+      },
+      "coordinate_range": [
+        -0.4839607775211334,
+        0.4823361933231354
+      ]
+    },
+    "partial": {
+      "files": 240,
+      "count": {
+        "min": 283.0,
+        "median": 947.5,
+        "max": 2047.0
+      },
+      "zero_count": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "bbox_longest_edge": {
+        "min": 0.3437635600566864,
+        "median": 0.7792132794857025,
+        "max": 0.9706272482872009
+      },
+      "bbox_diagonal": {
+        "min": 0.5219224451313008,
+        "median": 0.9708310821541639,
+        "max": 1.0923613726713446
+      },
+      "bbox_center_norm": {
+        "min": 0.000188411038299069,
+        "median": 0.021721509737565876,
+        "max": 0.42042856793602956
+      },
+      "centroid_norm": {
+        "min": 0.005565635116555153,
+        "median": 0.08170391803342325,
+        "max": 0.4204013850596214
+      },
+      "radius_origin": {
+        "min": 0.28016522500838037,
+        "median": 0.46642500762558525,
+        "max": 0.5089769570283343
+      },
+      "radius_centroid": {
+        "min": 0.25985228956172146,
+        "median": 0.4868801299130747,
+        "max": 0.7002844357048534
+      },
+      "coordinate_range": [
+        -0.4861481785774231,
+        0.498273104429245
+      ]
+    }
+  },
+  "preview_samples": [
+    {
+      "split": "val",
+      "taxonomy_id": "02691156",
+      "category": "airplane",
+      "model_id": "909548225096784cd5cf6c89d6cfc357",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "02933112",
+      "category": "cabinet",
+      "model_id": "1a7b9b946e797ce59f8c3d2002c77ddb",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "02958343",
+      "category": "car",
+      "model_id": "3bfa196d1b48f1e0c5dccef20baf829a",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "03001627",
+      "category": "chair",
+      "model_id": "aae036d8ebdc472535836c728d324152",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "03636649",
+      "category": "lamp",
+      "model_id": "66111d2c7a23b0feb404555b84577afb",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "04256520",
+      "category": "sofa",
+      "model_id": "51396ab24d97a1bb245495d3641f83a4",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "04379243",
+      "category": "table",
+      "model_id": "2a0b5875dc999a7a29e047111bd79063",
+      "view_id": "00"
+    },
+    {
+      "split": "val",
+      "taxonomy_id": "04530566",
+      "category": "watercraft",
+      "model_id": "88ea6d51dcf2cdee3a6f102e22936e2c",
+      "view_id": "00"
+    }
+  ],
+  "first_example_first_five_points": {
+    "partial": [
+      [
+        0.33653756976127625,
+        -0.02979462593793869,
+        0.0032329850364476442
+      ],
+      [
+        0.3336779773235321,
+        -0.03220056742429733,
+        0.013308552093803883
+      ],
+      [
+        0.33858099579811096,
+        -0.032302193343639374,
+        -0.0038406243547797203
+      ],
+      [
+        0.32488664984703064,
+        -0.026477092877030373,
+        0.0006930826348252594
+      ],
+      [
+        0.31720879673957825,
+        -0.025174671784043312,
+        0.00815453939139843
+      ]
+    ],
+    "gt": [
+      [
+        -0.07029081135988235,
+        -0.05686701089143753,
+        -0.2773600220680237
+      ],
+      [
+        0.09389816224575043,
+        -0.08696248382329941,
+        -0.09451740235090256
+      ],
+      [
+        -0.08176685869693756,
+        -0.10052783042192459,
+        -0.006570413708686829
+      ],
+      [
+        0.01011599786579609,
+        -0.06495741754770279,
+        0.13695043325424194
+      ],
+      [
+        -0.272330641746521,
+        -0.030434930697083473,
+        -0.03017016313970089
+      ]
+    ]
+  },
+  "pair_nn_mean_range": [
+    0.0014476408436106623,
+    0.0241056114388964
+  ]
+}

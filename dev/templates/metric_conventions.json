@@ -1,0 +1,25 @@
+{
+  "run_id": "REPLACE_RUN_ID",
+  "prediction_array": "prediction",
+  "ground_truth_array": "gt",
+  "distance": "euclidean",
+  "cd_l1_definition": "(mean(d_pred) + mean(d_gt)) / 2",
+  "cd_l2_definition": "mean(d_pred ** 2) + mean(d_gt ** 2)",
+  "stored_cd_multiplier": 1,
+  "legacy_log_cd_multiplier": 1000,
+  "fscore_threshold": 0.01,
+  "threshold_comparison": "strict_less_than",
+  "score_range": [0, 1],
+  "normalization_rule": "REPLACE_WITH_VERIFIED_COORDINATE_CONVENTION",
+  "valid_point_rule": "retain_all_prediction_and_gt_points_including_origin",
+  "input_padding_rule": "explicit_input_valid_mask",
+  "selection_metric": "cd_l1_raw",
+  "selection_aggregation": "category_mean",
+  "emd": {
+    "enabled": false,
+    "definition": "mean(sqrt(approximate_emd_squared_distances))",
+    "eps": 0.005,
+    "iterations": 100,
+    "stored_multiplier": 1
+  }
+}

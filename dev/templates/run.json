@@ -1,0 +1,27 @@
+{
+  "run_id": "REPLACE_RUN_ID",
+  "seed": 0,
+  "code_revision": "REPLACE_GIT_COMMIT",
+  "working_tree_dirty": null,
+  "source_snapshot_path": null,
+  "dataset_root": "REPLACE_LOCAL_DATASET_ROOT",
+  "model_config_path": "model_config.json",
+  "metric_conventions_path": "metric_conventions.json",
+  "effective_config": {},
+  "save_policy": {
+    "validation_metrics": "every_validation",
+    "validation_images": "fixed_samples_every_validation",
+    "validation_pointclouds": "best_or_final_evaluation",
+    "test_metrics": "all_samples_final_test",
+    "test_pointclouds": "all_samples_final_test"
+  },
+  "fixed_validation_samples": [],
+  "case_selection": {
+    "metric": "cd_l1_raw",
+    "scope": "split",
+    "success_direction": "asc",
+    "failure_direction": "desc",
+    "count_per_group": 5,
+    "tie_break_fields": ["taxonomy_id", "model_id", "view_id"]
+  }
+}
