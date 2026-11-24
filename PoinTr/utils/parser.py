@@ -31,7 +31,13 @@ def get_args():
     parser.add_argument('--exp_name', type = str, default='default', help = 'experiment name')
     parser.add_argument('--start_ckpts', type = str, default=None, help = 'reload used ckpt path')
     parser.add_argument('--ckpts', type = str, default=None, help = 'test used ckpt path')
-    parser.add_argument('--val_freq', type = int, default=1, help = 'test freq')
+    parser.add_argument('--val_freq', type = int, default=1, help = 'val freq')
+    parser.add_argument('--save_freq', type = int, default=0, help = 'periodic checkpoint archive interval in epochs (0 to disable)')
+    parser.add_argument(
+        '--save_val_pc',
+        action='store_true',
+        default=False,
+        help = 'whether to save validation point clouds (sample.npz) during validation')
     parser.add_argument(
         '--resume', 
         action='store_true', 
@@ -60,6 +66,10 @@ def get_args():
     if args.test and args.ckpts is None:
         raise ValueError(
             'ckpts shouldnt be None while test mode')
+
+    if args.save_freq < 0:
+        raise ValueError(
+            '--save_freq must be a non-negative integer')
 
     if 'LOCAL_RANK' not in os.environ:
         os.environ['LOCAL_RANK'] = str(args.local_rank)
