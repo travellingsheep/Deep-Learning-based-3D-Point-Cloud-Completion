@@ -1,6 +1,11 @@
 from tools import run_net
 from tools import test_net
 from utils import parser, dist_utils, misc
+from utils.exp_tracker import (
+    initialize_experiment_artifacts,
+    inject_eval_seeds,
+    install_full_log_capture,
+)
 from utils.logger import *
 from utils.config import *
 import time
@@ -24,6 +29,8 @@ def main():
         # re-set gpu_ids with distributed training mode
         _, world_size = dist_utils.get_dist_info()
         args.world_size = world_size
+    # capture complete stdout/stderr into <experiment_path>/full.log before logger init
+    install_full_log_capture(args.experiment_path, local_rank=args.local_rank)
     # logger
     timestamp = time.strftime('%Y%m%d_%H%M%S', time.localtime())
     log_file = os.path.join(args.experiment_path, f'{timestamp}.log')
@@ -32,7 +39,7 @@ def main():
     if not args.test:
         if args.local_rank == 0:
             train_writer = SummaryWriter(os.path.join(args.tfboard_path, 'train'))
-            val_writer = SummaryWriter(os.path.join(args.tfboard_path, 'test'))
+            val_writer = SummaryWriter(os.path.join(args.tfboard_path, 'val'))
         else:
             train_writer = None
             val_writer = None
@@ -44,6 +51,10 @@ def main():
         config.dataset.train.others.bs = config.total_bs // world_size
     else:
         config.dataset.train.others.bs = config.total_bs
+    # propagate seed into val/test dataset configs for deterministic sampling
+    inject_eval_seeds(args, config)
+    # export self-contained run.json and initialize model_config.json
+    initialize_experiment_artifacts(args, config, search_root=os.path.dirname(os.path.abspath(__file__)))
     # log 
     log_args_to_file(args, 'args', logger = logger)
     log_config_to_file(config, 'config', logger = logger)

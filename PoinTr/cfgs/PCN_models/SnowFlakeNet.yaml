@@ -23,7 +23,7 @@ dataset : { # note that, snowflake use different input transform (RandomSample -
   train : { _base_: cfgs/dataset_configs/PCNv2.yaml, 
             others: {subset: 'train'}},
   val : { _base_: cfgs/dataset_configs/PCNv2.yaml, 
-            others: {subset: 'test'}},
+            others: {subset: 'val'}},
   test : { _base_: cfgs/dataset_configs/PCNv2.yaml, 
             others: {subset: 'test'}}}
             

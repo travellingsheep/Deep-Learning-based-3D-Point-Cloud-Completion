@@ -7,6 +7,7 @@ from utils import misc, dist_utils
 import time
 from utils.logger import *
 from utils.AverageMeter import AverageMeter
+from utils.exp_tracker import ModelConfigRegistry, record_training_history
 from utils.metrics import Metrics
 from extensions.chamfer_dist import ChamferDistanceL1, ChamferDistanceL2
 
@@ -72,6 +73,15 @@ def run_net(args, config, train_writer=None, val_writer=None):
         builder.resume_optimizer(optimizer, args, logger = logger)
     scheduler = builder.build_scheduler(base_model, optimizer, config, last_epoch=start_epoch-1)
 
+    artifacts_dir = os.path.join(args.experiment_path, 'artifacts')
+    model_registry = None
+    if getattr(args, 'local_rank', 0) == 0:
+        model_registry = ModelConfigRegistry(
+            artifacts_dir=artifacts_dir,
+            run_id=args.exp_name,
+            model_config=config.model,
+        )
+
     # trainval
     # training
     base_model.zero_grad()
@@ -85,6 +95,11 @@ def run_net(args, config, train_writer=None, val_writer=None):
         batch_time = AverageMeter()
         data_time = AverageMeter()
         losses = AverageMeter(['SparseLoss', 'DenseLoss'])
+        epoch_lr = float(optimizer.param_groups[0]['lr'])
+        epoch_sample_count = 0
+        epoch_sparse_loss_sum = 0.0
+        epoch_dense_loss_sum = 0.0
+        epoch_total_loss_sum = 0.0
 
         num_iter = 0
 
@@ -132,14 +147,23 @@ def run_net(args, config, train_writer=None, val_writer=None):
             else:
                 losses.update([sparse_loss.item() * 1000, dense_loss.item() * 1000])
 
+            batch_samples = int(partial.size(0)) * (int(getattr(args, 'world_size', 1)) if args.distributed else 1)
+            sparse_raw = float(sparse_loss.item())
+            dense_raw = float(dense_loss.item())
+            total_raw = sparse_raw + dense_raw
+            epoch_sample_count += batch_samples
+            epoch_sparse_loss_sum += sparse_raw * batch_samples
+            epoch_dense_loss_sum += dense_raw * batch_samples
+            epoch_total_loss_sum += total_raw * batch_samples
 
             if args.distributed:
                 torch.cuda.synchronize()
 
             n_itr = epoch * n_batches + idx
             if train_writer is not None:
-                train_writer.add_scalar('Loss/Batch/Sparse', sparse_loss.item() * 1000, n_itr)
-                train_writer.add_scalar('Loss/Batch/Dense', dense_loss.item() * 1000, n_itr)
+                train_writer.add_scalar('Loss/Batch/Sparse', sparse_raw * 1000, n_itr)
+                train_writer.add_scalar('Loss/Batch/Dense', dense_raw * 1000, n_itr)
+                train_writer.add_scalar('Loss/Batch/Total', total_raw * 1000, n_itr)
 
             batch_time.update(time.time() - batch_start_time)
             batch_start_time = time.time()
@@ -160,9 +184,26 @@ def run_net(args, config, train_writer=None, val_writer=None):
             scheduler.step()
         epoch_end_time = time.time()
 
+        coarse_loss_raw = epoch_sparse_loss_sum / epoch_sample_count if epoch_sample_count > 0 else 0.0
+        fine_loss_raw = epoch_dense_loss_sum / epoch_sample_count if epoch_sample_count > 0 else 0.0
+        total_loss_raw = epoch_total_loss_sum / epoch_sample_count if epoch_sample_count > 0 else 0.0
+
         if train_writer is not None:
             train_writer.add_scalar('Loss/Epoch/Sparse', losses.avg(0), epoch)
             train_writer.add_scalar('Loss/Epoch/Dense', losses.avg(1), epoch)
+            train_writer.add_scalar('Loss/Epoch/Total', total_loss_raw * 1000, epoch)
+            train_writer.add_scalar('LR/Epoch', epoch_lr, epoch)
+        if getattr(args, 'local_rank', 0) == 0:
+            record_training_history(
+                artifacts_dir=artifacts_dir,
+                run_id=args.exp_name,
+                epoch=epoch,
+                sample_count=epoch_sample_count,
+                coarse_loss_raw=coarse_loss_raw,
+                fine_loss_raw=fine_loss_raw,
+                total_loss_raw=total_loss_raw,
+                learning_rate=epoch_lr,
+            )
         print_log('[Training] EPOCH: %d EpochTime = %.3f (s) Losses = %s' %
             (epoch,  epoch_end_time - epoch_start_time, ['%.4f' % l for l in losses.avg()]), logger = logger)
 
@@ -174,9 +215,19 @@ def run_net(args, config, train_writer=None, val_writer=None):
             if  metrics.better_than(best_metrics):
                 best_metrics = metrics
                 builder.save_checkpoint(base_model, optimizer, epoch, metrics, best_metrics, 'ckpt-best', args, logger = logger)
-        builder.save_checkpoint(base_model, optimizer, epoch, metrics, best_metrics, 'ckpt-last', args, logger = logger)      
-        if (config.max_epoch - epoch) < 2:
-            builder.save_checkpoint(base_model, optimizer, epoch, metrics, best_metrics, f'ckpt-epoch-{epoch:03d}', args, logger = logger)     
+                if model_registry is not None:
+                    model_registry.register_checkpoint('../ckpt-best.pth', epoch, role='best')
+        builder.save_checkpoint(base_model, optimizer, epoch, metrics, best_metrics, 'ckpt-last', args, logger = logger)
+        if model_registry is not None:
+            model_registry.register_checkpoint('../ckpt-last.pth', epoch, role='last')
+        save_freq = int(getattr(args, 'save_freq', 0))
+        should_save_periodic = save_freq > 0 and ((epoch + 1) % save_freq == 0)
+        should_save_final = (config.max_epoch - epoch) < 2
+        if should_save_periodic or should_save_final:
+            ckpt_prefix = f'ckpt-epoch-{epoch:03d}'
+            builder.save_checkpoint(base_model, optimizer, epoch, metrics, best_metrics, ckpt_prefix, args, logger = logger)
+            if model_registry is not None:
+                model_registry.register_checkpoint(f'../{ckpt_prefix}.pth', epoch, role='epoch')
     if train_writer is not None and val_writer is not None:
         train_writer.close()
         val_writer.close()
