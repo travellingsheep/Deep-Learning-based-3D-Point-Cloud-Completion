@@ -17,7 +17,7 @@
       "role": "last"
     },
     {
-      "path": "checkpoints/epoch_REPLACE_EPOCH.pth",
+      "path": "../ckpt-epoch-REPLACE_EPOCH.pth",
       "epoch": null,
       "role": "epoch"
     }

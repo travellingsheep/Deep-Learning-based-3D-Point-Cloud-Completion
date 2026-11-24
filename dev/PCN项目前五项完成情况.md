@@ -29,20 +29,20 @@ PoinTr的实现与原版pcn有所不同，但**既然作业里没有要求复现
 | 对比项 | 目前记录的差异 |
 | --- | --- |
 | BatchNorm | 原论文没有 BatchNorm；新版增加 BatchNorm。 |
-| 损失函数 | 原论文 loss = CD-L1；新版 loss = CD-L2。 |
-| 粗／细损失权重 | 原论文 coarse loss 权重随 epoch 变化；新版直接按 1:1 相加。 |
-| 输入补全方式 | PoinTr 的输入补全方式与 PCN 不同。 |
+| 损失函数 | 原版提供 PCN-CD 和 PCN-EMD 两个版本：PCN-CD 的粗、细输出均使用 CD-L1；PCN-EMD 的粗输出使用 EMD，细输出使用 CD-L1。当前 PoinTr 提供的 PCN 实现中，粗、细输出均使用 CD-L2。 |
+| 粗／细损失权重 | 原版总损失为 $L=L_{\mathrm{coarse}}+\alpha L_{\mathrm{fine}}$，粗损失系数固定为 1，细损失系数 α 按训练步数分阶段增加（0.01 → 0.1 → 0.5 → 1.0）；当前两项损失直接按 1:1 相加。 |
+| 输入采样与补点 | 指当前项目中，独立推理与训练、验证、测试的输入预处理流程不一致，具体采样和补点差异见第 1 项；这里不指模型生成完整点云的网络结构不同。 |
 
 ## 3. 损失函数与训练
 
-- **数据划分不当**：验证阶段目前使用test集，应该改成validation集。
+- **数据划分不当**：官方仓库模型配置默认将验证阶段指向 `test` 集，应改为 `val` 集。当前本地 [cfgs/PCN_models/PCN.yaml](../cfgs/PCN_models/PCN.yaml) 已修改为 `'val'`（详见 [验证集配置修改说明.md](../验证集配置修改说明.md)）；基于官方仓库开发或使用其他模型配置时仍需同步修改。
 
 ## 4. 指标计算
 
 - **计算标准与汇总口径待明确**：CD-L1 日志值经过 ×1,000 缩放、F-score 使用与坐标尺度相关的 0.01 阈值、Overall 采用类别均值再平均，需要明确单位、归一化约定和汇总方式，避免将类别平均误当作全样本平均。
 - **有效点过滤有误**：Chamfer 评估的零点过滤以三维坐标之和是否为零判断有效点，会误删坐标和为零的非零点。
 - **指标输出不足**：当前没有单独输出 precision 和 recall，也没有分类任务意义上的正确率指标；逐样本指标的保存要求见第三部分。
-- **额外指标**：PCN 测试默认额外计算 EMD，可作为额外要求。
+- **额外指标**：PCN 测试默认额外计算 EMD，可作为额外要求。验证阶段默认不计算 EMD，当前日志与 TensorBoard 中记录的 `EMDistance = 0.000` 仅为占位值，分析与汇总时需忽略；后续导出 CSV 时未计算的 EMD 应留空，不写入 `0` 也不向 TensorBoard 写占位曲线。
 
 ## 5. 结果可视化
 
@@ -63,18 +63,18 @@ PoinTr的实现与原版pcn有所不同，但**既然作业里没有要求复现
 | 保存内容 | 当前行为 | 待补充内容或保存约定 |
 | --- | --- | --- |
 |  |
-| 独立完整配置 | 实验目录的 `config.yaml` 仅复制启动 YAML，仍通过 `_base_` 指向外部配置；命令行参数单独进入日志，代码中写死的处理参数也未统一记录。 | 每个实验保存一份独立完整配置：展开所有基础配置，包含实验文件夹路径、模型、数据、预处理、优化器、调度器、训练和评估参数，以及 `seed`、`num_workers`、启动参数、`CUDA_VISIBLE_DEVICES`、实际 GPU 编号和进程／设备对应关系。输入点数等实际使用的预处理设置也应记录；不再依赖实验目录外可能被修改的配置。现有 [run.json](templates/run.json) 的 `effective_config` 可作为样板，需扩充；不要求再维护一份重复的模型配置。 |
+| 独立完整配置 | 实验目录的 `config.yaml` 仅复制启动 YAML，仍通过 `_base_` 指向外部配置；命令行参数单独进入日志，代码中写死的处理参数也未统一记录。 | 每个实验保存一份独立完整配置：展开所有基础配置（并将 `others` 覆盖合并到 `_base_`，只保留最终生效值），包含实验文件夹路径、模型、数据、预处理、优化器、调度器、训练和评估参数，以及 `seed`、`num_workers`、启动参数、`CUDA_VISIBLE_DEVICES`、实际 GPU 编号和进程／设备对应关系。输入点数等实际使用的预处理设置也应记录；不再依赖实验目录外可能被修改的配置。现有 [run.json](templates/run.json) 的 `effective_config` 可作为样板，需扩充；不要求再维护一份重复的模型配置。 |
 |  |
 | 完整终端日志 `full_log` | 当前没有统一捕获全部终端输出。 | 在官方日志之外额外保存 `full_log`，捕获终端全部输出 |
-| checkpoint 内容与保存频率 | 每轮覆盖保存 `ckpt-last.pth`；验证指标改善时覆盖保存 `ckpt-best.pth`；最后两轮额外保存 `ckpt-epoch-<epoch>.pth`。 | 是否额外每隔若干 epoch 保存独立权重及具体间隔待定，记录参考 [model_config.json](templates/model_config.json)  |
-| TensorBoard 曲线数据 | 训练过程中，会把每批数据和每轮训练的粗／细损失，以及验证时的粗／细 CD-L1 loss 和汇总分数，保存到供 TensorBoard 画曲线的数据文件中。验证曲线所在文件夹虽然叫 `test`，存的却是训练期间的验证数据。当前没有单独保存总损失和学习率曲线；将点云画成图片并写入 TensorBoard 的代码被注释，因此不会保存这些点云图片。 | 如需总损失和学习率曲线，还要补充保存这些数值。训练结束后，用 `--test` 加载保存好的模型、对整个测试集进行补全并计算分数时，程序会把测试分数打印到终端并写入 `.log` 文件，但不会将这些分数保存到 TensorBoard 的曲线数据文件中。 |
+| checkpoint 内容与保存频率 | 训练循环按闭区间 `0..max_epoch` 运行（共 `max_epoch + 1` 轮）；每轮覆盖保存 `ckpt-last.pth`；验证指标改善时覆盖保存 `ckpt-best.pth`；最后两轮额外保存 3 位补零的 `ckpt-epoch-<epoch:03d>.pth`。 | 新增命令行整数参数 `--save_freq`，默认值为 0，关闭定期归档；大于 0 时，每完成 `save_freq` 轮训练，额外保存一份不覆盖其他轮次的 `ckpt-epoch-<epoch:03d>.pth`。按从 0 开始的 epoch 编号计数，在 `(epoch + 1) % save_freq == 0` 时保存，断点续训沿用原 epoch 编号；保留现有 `best`、`last` 和最后两轮的保存行为。将 `save_freq` 写入实验配置，权重登记（[model_config.json](templates/model_config.json)）与训练历史按实际 epoch 及 3 位补零文件名对齐。 |
+| TensorBoard 曲线数据 | 训练过程中，会把每批数据和每轮训练的粗／细损失，以及验证时的粗／细 CD-L1 loss 和汇总分数，保存到供 TensorBoard 画曲线的数据文件中。验证曲线所在文件夹虽然叫 `test`，存的却是训练期间的验证数据；其中验证未计算的 `Metric/EMDistance` 会写入占位值 `0.0`。当前没有单独保存总损失和学习率曲线；将点云画成图片并写入 TensorBoard 的代码被注释，因此不会保存这些点云图片。 | 如需总损失和学习率曲线，还要补充保存这些数值；验证阶段未计算 EMD 时应忽略并跳过写入 `Metric/EMDistance`，不写占位 `0.0`。训练结束后，用 `--test` 加载保存好的模型、对整个测试集进行补全并计算分数时，程序会把测试分数打印到终端并写入 `.log` 文件，但不会将这些分数保存到 TensorBoard 的曲线数据文件中。 |
 | 结构化训练历史 | 官方文本日志与 TensorBoard 已有部分 loss 数据，没有统一的训练历史 CSV。 | 使用 [training_history.csv](templates/training_history.csv)，每 epoch 保存样本数、未缩放的粗损失、细损失、总损失和学习率，平均方式见[字段说明](templates/README.md#training-history)。 |
 |  |
-| 指标定义、逐样本结果与汇总 | 已计算逐样本指标，但 PCN 测试仅每 200 个样本打印一次；日志含类别和整体汇总，缺少全量结构化结果。 | 使用 [metric_conventions.json](templates/metric_conventions.json) 固定计算口径；[sample_metrics.csv](templates/sample_metrics.csv) 保存样本身份、实际输入点数、权重来源、CD-L1、CD-L2、F-score、precision、recall、可选 EMD；[metric_summary.csv](templates/metric_summary.csv) 区分类别均值、类别平均后的整体值与全样本平均。新增表格保存未缩放 CD，分数保存为 0～1。 |
-| 验证与基准测试全部样本的点云坐标 | 训练期间的验证和基准测试都会计算逐样本预测，但当前 PCN 流程没有统一将这些坐标存盘；独立推理可保存细预测 `fine.npy`。 | 每次执行验证（val）或基准测试（test），均保存该次全部样本的预测坐标，不限于选定案例。每样本保存一个 `sample.npz`，包含当次实际输入 `input`、粗预测 `coarse`、细预测 `prediction` 和真值 `gt`，按[点云数组规范](templates/sample_arrays.md#pointclouds)组织；记录实验 ID、split、epoch、类别、物体及视角，测试时注明加载的 checkpoint。点云与该次指标使用同一份数据，不能重新随机采样或推理后替代。独立推理沿用该格式，未提供 GT 时不虚构真值。训练每个 batch 的点云保存不在本项要求内。 |
+| 指标定义、逐样本结果与汇总 | 已计算逐样本指标，但 PCN 测试仅每 200 个样本打印一次；日志含类别和整体汇总（验证日志中未计算的 `EMDistance` 以 `0.000` 占位，需忽略），缺少全量结构化结果。 | 使用 [metric_conventions.json](templates/metric_conventions.json) 固定计算口径；[sample_metrics.csv](templates/sample_metrics.csv) 保存样本身份、实际输入点数、权重来源、CD-L1、CD-L2、F-score、precision、recall、可选 EMD；[metric_summary.csv](templates/metric_summary.csv) 区分类别均值、类别平均后的整体值与全样本平均。新增表格保存未缩放 CD，分数保存为 0～1；验证阶段未计算 EMD 时对应列留空，不写 `0`。 |
+| 基准测试全部样本的点云坐标（验证按需可选） | 训练期间的验证和基准测试都会计算逐样本预测，但当前 PCN 流程没有统一将这些坐标存盘；独立推理可保存细预测 `fine.npy`。 | 训练期验证默认仅保存全量指标，不保存验证点云（提供可选命令行参数 `--save_val_pc`，默认关闭，按需开启）；执行最终基准测试（`--test`）时，保存该次全部样本的预测坐标，不限于选定案例。每样本保存一个 `sample.npz`，包含当次实际输入 `input`、粗预测 `coarse`、细预测 `prediction`、真值 `gt` 以及采样索引和有效点掩码，按[点云数组规范](templates/sample_arrays.md#pointclouds)组织；记录实验 ID、split、epoch、类别、物体及视角，测试时注明加载的 checkpoint。点云与该次指标使用同一份数据，不能重新随机采样或推理后替代。独立推理沿用该格式，未提供 GT 时不虚构真值。训练每个 batch 的点云保存不在本项要求内。 |
 | 点云图片与案例清单 | 独立推理可保存输入和细预测图片；验证自动写入四类点云图片的代码被注释，没有统一三联图和案例清单。 | 对选定的评估／推理样本，按[图片规范](templates/visualization.md#triptych)保存输入—预测—GT 三联图；按 [cases.csv](templates/cases.csv) 记录成功／失败案例的筛选规则、指标、样本身份及文件位置。图片与数值数组分开保存，图片不能代替三维坐标。 |
-| 局部误差数据与图片（可选） | 尚未统一保存双向最近邻距离、匹配索引、阈值命中掩码或误差图。 | 将[最近邻数组](templates/sample_arrays.md#nearest-neighbors)和[命中掩码](templates/sample_arrays.md#hit-masks)存入对应 NPZ，按[误差图规范](templates/visualization.md#error-map)保存 `error.png`，统一阈值、色标和距离单位。 |
-| 各类结果的保存频率 | checkpoint、日志、曲线各有现有频率；点云和图片尚无统一保存策略。 | 已明确：每次实际执行验证或基准测试时，保存该次全部样本的点云坐标。验证执行频率仍由 `val_freq` 控制，不等于每个 epoch 都额外推理一次。权重额外归档和图片保存频率另行确定。现有 [run.json](templates/run.json) 的 `save_policy` 是此前的拟议样板，后续实现需按本表要求同步调整，不代表已经实现。 |
+| 局部误差数据与图片（仅入选案例） | 尚未统一保存双向最近邻距离、匹配索引、阈值命中掩码或误差图。 | 评估期全量 `sample.npz` 仅保存必填点云与采样数组，不保存局部误差数组；最终测试筛选出成功／失败案例后，由离线脚本直接基于入选案例的 `sample.npz`（`prediction` 与 `gt`）按统一指标口径计算[最近邻数组](templates/sample_arrays.md#nearest-neighbors)和[命中掩码](templates/sample_arrays.md#hit-masks)并回写至对应案例的 `sample.npz`，再按[误差图规范](templates/visualization.md#error-map)保存 `error.png` 并回填 `error_image_path`。 |
+| 各类结果的保存频率 | checkpoint、日志、曲线各有现有频率；点云和图片尚无统一保存策略。 | 已明确：每次实际执行验证（频率由 `val_freq` 控制）仅保存全量指标，默认不保存点云和图片（提供可选 `--save_val_pc` 开关按需开启验证点云保存）；最终基准测试（`--test`）保存全部样本的点云坐标与指标；中间权重按上述 `save_freq` 约定归档；训练与验证期间不生成点云图片，仅在最终测试完成后对入选案例离线计算局部误差并生成 `triptych.png` 与 `error.png`。现已与 [run.json](templates/run.json) 的 `save_policy` 样板对齐（样板仅作格式约定，不代表已经实现）。 |
 
 补充说明：
 - **缩放口径**：当前日志与 TensorBoard 中上述 loss 经过 **×1,000** 缩放；新增 CSV 保存原始值。验证阶段 TensorBoard 的 loss 为 CD-L1，PCN 训练 loss 为 CD-L2，不应直接当作同一定义的训练／验证 loss 比较。

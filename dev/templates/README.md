@@ -10,6 +10,7 @@
 <experiment_path>/
 ├── ckpt-best.pth                       # 训练流程已有的权重文件
 ├── ckpt-last.pth
+├── ckpt-epoch-<epoch:03d>.pth           # 最后两轮已有；按 save_freq 定期保存待实现
 └── artifacts/                         # 以下为拟补充的导出内容
     ├── run.json
     ├── model_config.json
@@ -27,7 +28,7 @@
                     └── <model_id>__view_<view_id>/
                         ├── sample.npz
                         ├── triptych.png
-                        └── error.png  # 可选
+                        └── error.png  # 仅入选案例
 ```
 
 - 文本使用 UTF-8，CSV 第一行为固定表头，包含逗号、引号或换行的字段遵循标准 CSV 引号转义。
@@ -62,7 +63,9 @@
 
 `checkpoints` 中每项包含 `path`、`epoch`、`role`，其中 `role` 为 `best`、`last` 或 `epoch`；同一路径被覆盖时更新记录。
 
-`ckpt-best.pth` 和 `ckpt-last.pth` 会被覆盖，只能作为当前模型的别名；归档完整点云或成功/失败案例时，将对应权重另存为 `checkpoints/epoch_<epoch:03d>.pth` 并登记，归档结果引用此不覆盖的路径，不能用后来更新的权重解释历史结果。
+定期保存和最后两轮保存的独立权重均使用 `role: "epoch"`，路径可填写 `../ckpt-epoch-<epoch:03d>.pth`。将 JSON 样板中的 `REPLACE_EPOCH` 替换为实际 epoch 的 3 位补零编号，只登记实际生成的文件。
+
+`ckpt-best.pth` 和 `ckpt-last.pth` 会被覆盖，只能作为当前模型的别名；归档完整点云或成功/失败案例时，已有对应轮次的不覆盖权重可直接登记并引用，否则将当次权重另存为 `checkpoints/epoch_<epoch:03d>.pth` 并登记，不能用后来更新的权重解释历史结果。
 
 <a id="run-record"></a>
 
@@ -71,10 +74,10 @@
 [run.json](run.json) 固定记录实验 ID、种子、代码版本、数据根目录、模型配置路径、实际生效的完整配置、保存频率和案例选择规则。
 
 - `effective_config` 导出完整解析后的实际配置，展开引用的基础配置，不能仅写原 YAML 文件路径。
+- `effective_config.save_freq` 记录拟新增命令行参数 `--save_freq` 的实际值，样板默认值为 0，关闭定期归档；大于 0 时，每完成 `save_freq` 轮额外保存一份 `ckpt-epoch-<epoch:03d>.pth`，仅在 `save_freq > 0` 且 `(epoch + 1) % save_freq == 0` 时触发。断点续训沿用原 epoch 编号；保留现有 `best`、`last` 和最后两轮的保存行为。该参数尚未接入训练代码，保存间隔只在此字段记录。
 - `code_revision` 记录 Git commit，`working_tree_dirty` 记录运行时是否有未提交修改；若为 `true`，`source_snapshot_path` 必须指向实际运行的源码快照，不能只用 commit 代表运行代码。
 - `dataset_root` 是本地实际数据目录，其他结果路径仍按第 1 节以 `artifacts/` 为基准。
-- `save_policy` 固定为每次验证保存全量样本指标和固定案例图，在最佳模型或最终评估时保存全量验证点云，最终测试保存全部点云和指标。
-- `fixed_validation_samples` 的每项固定包含 `taxonomy_id`、`model_id`、`view_id`，只填训练前选定的少量案例，不需要每轮保存全部训练点云。
+- `save_policy` 规定每次验证保存全量样本指标、默认不保存验证点云与验证图片（可通过 `--save_val_pc` 按需开启验证点云保存，开启时记录为 `every_validation`），最终测试保存全部测试点云和指标；最终测试完成后仅对入选案例离线计算局部误差数组并生成 `triptych.png` 与 `error.png`。
 - `case_selection` 使用第 8 节的规则；样板中的数值是保存约定，未实际执行的策略不能标为已经完成。
 
 <a id="training-history"></a>
@@ -125,7 +128,7 @@ precision 与 recall 均为零时，fscore 为零；两个方向均保留真实�
 | input_count、prediction_count、gt_count | 实际评估的点数，当前 PCN 分别为 2048、16384、16384。 |
 | cd_l1_raw、cd_l2_raw、fscore、precision、recall | 按第 6 节计算的指标，必填。 |
 | emd_raw | 可选，未计算留空。 |
-| pointcloud_path、triptych_path、error_image_path | 保存时填写文件路径，未保存留空；最终测试必须填写 pointcloud_path，入选案例还必须填写 triptych_path，误差图始终可选。 |
+| pointcloud_path、triptych_path、error_image_path | 保存时填写文件路径，未保存留空；最终测试必须填写 pointcloud_path，入选案例离线生成后必须填写 triptych_path 与 error_image_path，非入选样本图片列留空。 |
 
 <a id="metric-summary"></a>
 
@@ -157,7 +160,7 @@ precision 与 recall 均为零时，fscore 为零；两个方向均保留真实�
 | cd_l1_raw、cd_l2_raw、fscore、precision、recall | 从逐样本指标表复制的实际值。 |
 | checkpoint_path | 本次案例对应且不再覆盖的权重归档文件，完整案例归档时必填。 |
 | pointcloud_path、triptych_path | 原始点云数组和三联图路径，必填。 |
-| error_image_path | 可选误差图路径。 |
+| error_image_path | 入选案例的双向局部误差图路径，离线生成后必填。 |
 | tags | 可选现象标签，多个标签用分号分隔，如 `thin_structure;missing_part`。 |
 | analysis | 人工填写的可见现象与简短分析，可暂时留空，提交案例分析前必须填写，推测原因须注明是推测。 |
 

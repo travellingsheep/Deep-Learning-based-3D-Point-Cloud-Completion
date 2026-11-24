@@ -7,15 +7,19 @@
   "dataset_root": "REPLACE_LOCAL_DATASET_ROOT",
   "model_config_path": "model_config.json",
   "metric_conventions_path": "metric_conventions.json",
-  "effective_config": {},
+  "effective_config": {
+    "save_freq": 0,
+    "save_val_pc": false
+  },
   "save_policy": {
     "validation_metrics": "every_validation",
-    "validation_images": "fixed_samples_every_validation",
-    "validation_pointclouds": "best_or_final_evaluation",
+    "validation_images": "none",
+    "validation_pointclouds": "none",
     "test_metrics": "all_samples_final_test",
-    "test_pointclouds": "all_samples_final_test"
+    "test_pointclouds": "all_samples_final_test",
+    "test_images": "selected_cases_final_test",
+    "local_error_arrays_and_images": "selected_cases_offline_after_final_test"
   },
-  "fixed_validation_samples": [],
   "case_selection": {
     "metric": "cd_l1_raw",
     "scope": "split",

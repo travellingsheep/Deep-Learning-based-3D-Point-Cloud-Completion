@@ -1,0 +1,130 @@
+[
+    {
+        "taxonomy_id":  "02691156",
+        "taxonomy_name":  "airplane",
+        "train":  [
+                      "5fed73635306ad9f14ac58bc87dcf2c2",
+                      "dc03e743739c4f87c27f2d9f006d69eb"
+                  ],
+        "val":  [
+                    "999539f6290b7072ca2bd098b9203af",
+                    "a1ca5014ee1048081e06124bec25a766"
+                ],
+        "test":  [
+                     "e431f79ac9f0266bca677733d59db4df",
+                     "bb9ba5deec9e2a5fca8607f540cc62ba"
+                 ]
+    },
+    {
+        "taxonomy_id":  "02933112",
+        "taxonomy_name":  "cabinet",
+        "train":  [
+                      "7664b9208a84674926a555721514c9d0",
+                      "7822a30ec2e5c57f59f8e31ca87c470e"
+                  ],
+        "val":  [
+                    "8093937b9072e92afab6e40cce6926d7",
+                    "594128786d7aacf26f2c2a3461eaa93"
+                ],
+        "test":  [
+                     "76fa5df01e82242c684b7bc3f8a9aa55",
+                     "9e53d5b34c4b403841b765d3dbd065f7"
+                 ]
+    },
+    {
+        "taxonomy_id":  "02958343",
+        "taxonomy_name":  "car",
+        "train":  [
+                      "354274e1c27653a318d9ca1acf6633f6",
+                      "bc8714a1b8e1a88525ca48e6a6faa909"
+                  ],
+        "val":  [
+                    "7705424ddefb7be18d54b752ee30d089",
+                    "9293a14920243f74dca99dde4303d8b4"
+                ],
+        "test":  [
+                     "79763b6b5eb6cfe8c805dfe4ca9f2fdb",
+                     "3a5df1c214322cd4a5f6e4975dafe8b5"
+                 ]
+    },
+    {
+        "taxonomy_id":  "03001627",
+        "taxonomy_name":  "chair",
+        "train":  [
+                      "a65534c7545a4b3a19fb4103277a6b93",
+                      "fbca73a2c226a86a593a4d04856c4691"
+                  ],
+        "val":  [
+                    "e9c99b6af129c22cf91663a74ccd2338",
+                    "10dc303144fe5d668d1b9a1d97e2846"
+                ],
+        "test":  [
+                     "ddfe96c6ec86b8752cbb5ed9636a4451",
+                     "e8ef93ed45300501bfddc5b20c9212b4"
+                 ]
+    },
+    {
+        "taxonomy_id":  "03636649",
+        "taxonomy_name":  "lamp",
+        "train":  [
+                      "67b0ef08720310aa14f846b7e32e76c4",
+                      "8937a2d361775c68aafd61baec633e88"
+                  ],
+        "val":  [
+                    "79af7fbe587692a583768a4ac1607d73",
+                    "ec449d7c89e84657cf66a9e192dbe265"
+                ],
+        "test":  [
+                     "51b4f0fd600a7cdc580a266ffa083ba4",
+                     "64fe64c30ac05282443f70ad172f4dd5"
+                 ]
+    },
+    {
+        "taxonomy_id":  "04256520",
+        "taxonomy_name":  "sofa",
+        "train":  [
+                      "a65534c7545a4b3a19fb4103277a6b93",
+                      "494fe53da65650b8c358765b76c296"
+                  ],
+        "val":  [
+                    "4f7392168ffafb8aea91375557c834d7",
+                    "899a328f7c0292c5998b2b87439f61bf"
+                ],
+        "test":  [
+                     "7d4d8e65979c28c1f8d4231017d95f74",
+                     "5a7b6de19865d1332c8896155b09445c"
+                 ]
+    },
+    {
+        "taxonomy_id":  "04379243",
+        "taxonomy_name":  "table",
+        "train":  [
+                      "2ab09f4db5f5e842bf595b60a303303",
+                      "5b3b19203b5da49c310af74324aae27f"
+                  ],
+        "val":  [
+                    "2a0b5875dc999a7a29e047111bd79063",
+                    "b97a0bc7e2213913ae96150e4aa362f9"
+                ],
+        "test":  [
+                     "9eba16c76875225a2d69ef58c7c1b72c",
+                     "bf2a153556edcdc96325dd85752d9221"
+                 ]
+    },
+    {
+        "taxonomy_id":  "04530566",
+        "taxonomy_name":  "watercraft",
+        "train":  [
+                      "bb601d5ded9bdc00746ffcbc44510229",
+                      "1fe84ad7b78667e47428866500a95dd8"
+                  ],
+        "val":  [
+                    "f226832ef907984fd8d4a0e4fc199475",
+                    "dcaf4238da8ef379106f24d0bacaba69"
+                ],
+        "test":  [
+                     "3f6340ffdc0de35caba19ce79eba1cbe",
+                     "9bdb0cf464f5c65956b5365bdce185d"
+                 ]
+    }
+]

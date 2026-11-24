@@ -21,7 +21,7 @@
 
 <a id="error-map"></a>
 
-## 2. error.png：双向局部误差图（可选）
+## 2. error.png：双向局部误差图（仅入选案例）
 
 | 项目 | 固定格式 |
 | --- | --- |
@@ -32,12 +32,12 @@
 | 坐标与视角 | 与该样本 triptych.png 相同，不再独立调整。 |
 | 色标 | 两面板共享 viridis 色图和 `[0, 0.05]` 范围，颜色条标为 `Euclidean distance (raw)`，注明大于 0.05 的误差显示为上限颜色。 |
 | 阈值与命中信息 | 标注阈值 0.01，以及 pred_hit_mask、gt_hit_mask 对应的未命中点数，注明距离未平方、未乘 1,000。 |
-| 所需数组 | 必须存在 [最近邻数组](sample_arrays.md#nearest-neighbors) 与 [命中掩码](sample_arrays.md#hit-masks)，不能按点序号或空间位置冒充误差着色。 |
+| 所需数组 | 必须基于本案例 `sample.npz` 中的 `prediction` 与 `gt` 按统一指标口径离线计算[最近邻数组](sample_arrays.md#nearest-neighbors)与[命中掩码](sample_arrays.md#hit-masks)并回写至该 `sample.npz`，不能按点序号或空间位置冒充误差着色。 |
 
 <a id="case-review"></a>
 
 ## 3. 案例分析与图片关联
 
-成功和失败案例使用 [cases.csv](cases.csv) 的固定字段与[筛选规则](README.md#cases)，每条案例必须能打开对应点云和三联图；误差图是可选补充。
+成功和失败案例使用 [cases.csv](cases.csv) 的固定字段与[筛选规则](README.md#cases)，每条案例必须能打开对应点云、三联图与误差图。
 
 analysis 应说明可见现象，例如薄结构缺失、局部几何偏移或多余点，图片只能支持现象观察，不能将未验证的模型原因写成已证实结论。
