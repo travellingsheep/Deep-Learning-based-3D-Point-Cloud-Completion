@@ -17,6 +17,11 @@ runs/
 *.pth
 *.pt
 
+# 本地测试脚手架（见 dev/testsupport/README）
+dev/_testdeps/
+dev/_tmp/
+dev/pcn_smoke_data/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -5,6 +5,7 @@
 # @Last Modified time: 2020-07-03 09:23:07
 # @Email:  cshzxie@gmail.com
 
+import hashlib
 import numpy as np
 import torch
 import transforms3d
@@ -52,19 +53,54 @@ class ToTensor(object):
         return torch.from_numpy(arr.copy()).float()
 
 
+def derive_sample_seed(seed, taxonomy_id, model_id, view_id):
+    """Derive a stable per-sample RNG seed from the evaluation identity.
+
+    The built-in ``hash`` is salted per process, so SHA-256 is used to keep
+    the sampled indices reproducible across runs and machines.
+    """
+    key = '%s|%s|%s|%s' % (0 if seed is None else int(seed), taxonomy_id, model_id, view_id)
+    digest = hashlib.sha256(key.encode('utf-8')).digest()
+    return int.from_bytes(digest[:8], 'big', signed=False)
+
+
 class RandomSamplePoints(object):
     def __init__(self, parameters):
         self.n_points = parameters['n_points']
+        self.deterministic = bool(parameters.get('deterministic', False))
 
     def __call__(self, ptcloud):
-        choice = np.random.permutation(ptcloud.shape[0])
-        ptcloud = ptcloud[choice[:self.n_points]]
+        return self.sample(ptcloud)[0]
 
-        if ptcloud.shape[0] < self.n_points:
-            zeros = np.zeros((self.n_points - ptcloud.shape[0], 3))
-            ptcloud = np.concatenate([ptcloud, zeros])
+    def sample(self, ptcloud, rng=None):
+        """Sample ``n_points`` points and keep track of where they came from.
 
-        return ptcloud
+        Args:
+            ptcloud: (N, C) numpy array.
+            rng: ``numpy.random.Generator`` for deterministic sampling, or None
+                to use the global numpy RNG (training behaviour).
+
+        Returns:
+            sampled: (n_points, C) float array, zero padded when N < n_points.
+            indices: (n_points,) int64, -1 marks a padding row.
+            valid_mask: (n_points,) bool, ``indices >= 0``.
+        """
+        if rng is None:
+            rng = np.random
+        num_points = int(ptcloud.shape[0])
+        if rng is not np.random and num_points <= self.n_points:
+            # Deterministic evaluation: keep the original order, zero-pad the tail.
+            choice = np.arange(num_points)
+        else:
+            choice = rng.permutation(num_points)[:self.n_points]
+
+        indices = np.full(self.n_points, -1, dtype=np.int64)
+        indices[:choice.shape[0]] = choice
+        valid_mask = indices >= 0
+
+        sampled = np.zeros((self.n_points, ptcloud.shape[1]), dtype=ptcloud.dtype)
+        sampled[:choice.shape[0]] = ptcloud[choice]
+        return sampled, indices, valid_mask
 
 class UpSamplePoints(object):
     def __init__(self, parameters):

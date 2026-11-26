@@ -5,12 +5,166 @@
 # @Last Modified time: 2020-05-25 09:13:32
 # @Email:  cshzxie@gmail.com
 
+"""Evaluation metrics for point cloud completion.
+
+The public ``Metrics`` interface is kept backwards compatible with the
+training loop (``Metrics.names()``, ``Metrics.get()``, ``better_than`` ...),
+but the actual numbers are now computed from *unfiltered* point sets:
+
+* Chamfer distances are Euclidean (not squared) for L1 and squared for L2,
+  averaging both directions.
+* Precision / recall / F-score use a strict ``d < threshold`` comparison.
+* Real points at the origin ``(0, 0, 0)`` are kept: the legacy
+  ``ignore_zeros`` filter (which dropped points whose coordinate sum is zero)
+  is intentionally removed.
+* Every distance is computed once per direction and shared by all metrics, so
+  the numbers written to ``sample_metrics.csv`` and the numbers shown on
+  screen come from exactly the same computation.
+
+Distances are evaluated in row chunks with ``torch.cdist`` so a 16384 x 16384
+distance matrix (1 GB in float32) is never materialised.
+"""
+
 import logging
-import open3d
 import torch
-from extensions.chamfer_dist import ChamferDistanceL1, ChamferDistanceL2
-import os
-from extensions.emd import emd_module as emd
+
+DEFAULT_FSCORE_THRESHOLD = 0.01
+DEFAULT_EMD_EPS = 0.005
+DEFAULT_EMD_ITERATIONS = 100
+DISTANCE_CHUNK_SIZE = 1024
+
+RAW_METRIC_NAMES = ['cd_l1_raw', 'cd_l2_raw', 'fscore', 'precision', 'recall']
+
+
+def _as_point_cloud(points):
+    """Normalise a prediction to a contiguous (N, 3) float tensor."""
+    if points.dim() == 3:
+        if points.size(0) != 1:
+            raise ValueError('Expected a single point cloud, got batch size %d' % points.size(0))
+        points = points[0]
+    if points.dim() != 2 or points.size(1) < 3:
+        raise ValueError('Expected a (N, 3) point cloud, got %s' % (tuple(points.shape),))
+    return points[:, :3].detach().float().contiguous()
+
+
+def _min_euclidean_distances(query, reference, chunk_size=DISTANCE_CHUNK_SIZE):
+    """For every point in ``query`` return the Euclidean distance to its
+    nearest neighbour in ``reference``."""
+    num_query = query.size(0)
+    distances = torch.empty(num_query, dtype=torch.float32, device=query.device)
+    for start in range(0, num_query, chunk_size):
+        end = min(start + chunk_size, num_query)
+        chunk = torch.cdist(query[start:end], reference, p=2)
+        distances[start:end] = chunk.min(dim=1).values
+    return distances
+
+
+def nearest_neighbors(query, reference, chunk_size=DISTANCE_CHUNK_SIZE):
+    """Return the nearest neighbour distance and index for each query point.
+
+    The indices are returned as int64 indices into ``reference``; this is the
+    same correspondence used by ``tools/render_artifacts.py`` when it draws
+    the error maps, so both sides agree by construction.
+    """
+    num_query = query.size(0)
+    distances = torch.empty(num_query, dtype=torch.float32, device=query.device)
+    indices = torch.empty(num_query, dtype=torch.int64, device=query.device)
+    for start in range(0, num_query, chunk_size):
+        end = min(start + chunk_size, num_query)
+        chunk = torch.cdist(query[start:end], reference, p=2)
+        values, argmin = chunk.min(dim=1)
+        distances[start:end] = values
+        indices[start:end] = argmin
+    return distances, indices
+
+
+def compute_emd_raw(prediction, gt, eps=DEFAULT_EMD_EPS, iterations=DEFAULT_EMD_ITERATIONS):
+    """Optional Earth Mover's distance, kept unavailable unless requested.
+
+    The CUDA extension is imported lazily so the rest of the evaluation code
+    runs on machines without the compiled extension.
+    """
+    try:
+        from extensions.emd import emd_module as emd
+    except ImportError as exc:  # pragma: no cover - depends on the local build
+        raise RuntimeError(
+            'EMD was requested but extensions.emd is not available in this '
+            'environment: %s' % exc
+        )
+    prediction = _as_point_cloud(prediction)
+    gt = _as_point_cloud(gt)
+    with torch.no_grad():
+        distance, _ = emd.emdModule()(prediction, gt, eps, iterations)
+        return float(torch.mean(torch.sqrt(distance)).item())
+
+
+def compute_sample_metrics(prediction, gt, threshold=DEFAULT_FSCORE_THRESHOLD, require_emd=False):
+    """Compute the raw (unscaled) metrics for a single sample pair.
+
+    Returns a dict with ``cd_l1_raw``, ``cd_l2_raw``, ``fscore``,
+    ``precision``, ``recall`` and, when ``require_emd`` is true,
+    ``emd_raw``. All values are plain Python floats.
+    """
+    prediction = _as_point_cloud(prediction)
+    gt = _as_point_cloud(gt)
+    if prediction.numel() == 0 or gt.numel() == 0:
+        raise ValueError('Cannot evaluate empty point clouds.')
+
+    pred_to_gt = _min_euclidean_distances(prediction, gt)
+    gt_to_pred = _min_euclidean_distances(gt, prediction)
+
+    cd_l1_raw = (pred_to_gt.mean() + gt_to_pred.mean()).item() / 2.0
+    cd_l2_raw = (pred_to_gt.pow(2).mean() + gt_to_pred.pow(2).mean()).item()
+
+    precision = (pred_to_gt < threshold).float().mean().item()
+    recall = (gt_to_pred < threshold).float().mean().item()
+    if precision + recall > 0:
+        fscore = 2.0 * precision * recall / (precision + recall)
+    else:
+        fscore = 0.0
+
+    metrics = {
+        'cd_l1_raw': float(cd_l1_raw),
+        'cd_l2_raw': float(cd_l2_raw),
+        'fscore': float(fscore),
+        'precision': float(precision),
+        'recall': float(recall),
+    }
+    if require_emd:
+        metrics['emd_raw'] = compute_emd_raw(prediction, gt)
+    return metrics
+
+
+class _ChamferBase(object):
+    """Torch-only replacement for the CUDA chamfer extensions.
+
+    Only the forward value is needed for evaluation; training still uses the
+    differentiable extension through ``models/*.get_loss``.
+    """
+
+    def __call__(self, prediction, gt):
+        prediction = prediction.detach().float()
+        gt = gt.detach().float()
+        values = [self._sample_value(prediction[i], gt[i]) for i in range(prediction.size(0))]
+        return torch.tensor(sum(values) / len(values), device=prediction.device)
+
+    def _sample_value(self, prediction, gt):
+        raise NotImplementedError
+
+
+class ChamferDistanceL1(_ChamferBase):
+    def _sample_value(self, prediction, gt):
+        pred_to_gt = _min_euclidean_distances(prediction, gt)
+        gt_to_pred = _min_euclidean_distances(gt, prediction)
+        return float(((pred_to_gt.mean() + gt_to_pred.mean()) / 2.0).item())
+
+
+class ChamferDistanceL2(_ChamferBase):
+    def _sample_value(self, prediction, gt):
+        pred_to_gt = _min_euclidean_distances(prediction, gt)
+        gt_to_pred = _min_euclidean_distances(gt, prediction)
+        return float((pred_to_gt.pow(2).mean() + gt_to_pred.pow(2).mean()).item())
+
 
 class Metrics(object):
     ITEMS = [{
@@ -23,37 +177,59 @@ class Metrics(object):
         'name': 'CDL1',
         'enabled': True,
         'eval_func': 'cls._get_chamfer_distancel1',
-        'eval_object': ChamferDistanceL1(ignore_zeros=True),
         'is_greater_better': False,
         'init_value': 32767
     }, {
         'name': 'CDL2',
         'enabled': True,
         'eval_func': 'cls._get_chamfer_distancel2',
-        'eval_object': ChamferDistanceL2(ignore_zeros=True),
         'is_greater_better': False,
         'init_value': 32767
     }, {
         'name': 'EMDistance',
         'enabled': True,
         'eval_func': 'cls._get_emd_distance',
-        'eval_object': emd.emdModule(),
         'is_greater_better': False,
         'init_value': 32767
     }]
 
     @classmethod
-    def get(cls, pred, gt, require_emd=False):
-        _items = cls.items()
-        _values = [0] * len(_items)
-        for i, item in enumerate(_items):
-            if not require_emd and 'emd' in item['eval_func']:
-                _values[i] = torch.tensor(0.).to(gt.device)
-            else:
-                eval_func = eval(item['eval_func'])
-                _values[i] = eval_func(pred, gt)
+    def get(cls, pred, gt, require_emd=False, threshold=DEFAULT_FSCORE_THRESHOLD):
+        """Return the legacy scaled metric values as a list of tensors.
 
-        return _values
+        Order matches ``Metrics.names()``: [F-Score, CDL1, CDL2, EMDisance].
+        CDL1/CDL2/EMD are multiplied by 1000 for display compatibility only;
+        the artifacts always use the raw values from
+        :func:`compute_sample_metrics`.
+        """
+        pred = pred.detach().float()
+        gt = gt.detach().float()
+        if pred.dim() == 2:
+            pred = pred.unsqueeze(0)
+        if gt.dim() == 2:
+            gt = gt.unsqueeze(0)
+        if pred.size(0) != gt.size(0):
+            raise ValueError('prediction and gt batch sizes differ: %d vs %d' % (pred.size(0), gt.size(0)))
+        f_score, cdl1, cdl2, emd = [], [], [], []
+        for idx in range(pred.size(0)):
+            sample_metrics = compute_sample_metrics(
+                pred[idx], gt[idx], threshold=threshold, require_emd=require_emd)
+            f_score.append(sample_metrics['fscore'])
+            cdl1.append(sample_metrics['cd_l1_raw'])
+            cdl2.append(sample_metrics['cd_l2_raw'])
+            if require_emd:
+                emd.append(sample_metrics['emd_raw'])
+        device = gt.device
+        values = [
+            torch.tensor(sum(f_score) / len(f_score), device=device),
+            torch.tensor(sum(cdl1) / len(cdl1) * 1000.0, device=device),
+            torch.tensor(sum(cdl2) / len(cdl2) * 1000.0, device=device),
+        ]
+        if require_emd:
+            values.append(torch.tensor(sum(emd) / len(emd) * 1000.0, device=device))
+        else:
+            values.append(torch.tensor(0., device=device))
+        return values
 
     @classmethod
     def items(cls):
@@ -65,55 +241,21 @@ class Metrics(object):
         return [i['name'] for i in _items]
 
     @classmethod
-    def _get_f_score(cls, pred, gt, th=0.01):
-
-        """References: https://github.com/lmb-freiburg/what3d/blob/master/util.py"""
-        b = pred.size(0)
-        device = pred.device
-        assert pred.size(0) == gt.size(0)
-        if b != 1:
-            f_score_list = []
-            for idx in range(b):
-                f_score_list.append(cls._get_f_score(pred[idx:idx+1], gt[idx:idx+1]))
-            return sum(f_score_list)/len(f_score_list)
-        else:
-            pred = cls._get_open3d_ptcloud(pred)
-            gt = cls._get_open3d_ptcloud(gt)
-
-            dist1 = pred.compute_point_cloud_distance(gt)
-            dist2 = gt.compute_point_cloud_distance(pred)
-
-            recall = float(sum(d < th for d in dist2)) / float(len(dist2))
-            precision = float(sum(d < th for d in dist1)) / float(len(dist1))
-            result = 2 * recall * precision / (recall + precision) if recall + precision else 0.
-            result_tensor = torch.tensor(result).to(device)
-            return result_tensor
-
-    @classmethod
-    def _get_open3d_ptcloud(cls, tensor):
-        """pred and gt bs is 1"""
-        tensor = tensor.squeeze().cpu().numpy()
-        ptcloud = open3d.geometry.PointCloud()
-        ptcloud.points = open3d.utility.Vector3dVector(tensor)
-
-        return ptcloud
+    def _get_f_score(cls, pred, gt, th=DEFAULT_FSCORE_THRESHOLD):
+        sample_metrics = compute_sample_metrics(pred, gt, threshold=th)
+        return torch.tensor(sample_metrics['fscore'], device=gt.device)
 
     @classmethod
     def _get_chamfer_distancel1(cls, pred, gt):
-        chamfer_distance = cls.ITEMS[1]['eval_object']
-        return chamfer_distance(pred, gt) * 1000
+        return ChamferDistanceL1()(pred, gt) * 1000
 
     @classmethod
     def _get_chamfer_distancel2(cls, pred, gt):
-        chamfer_distance = cls.ITEMS[2]['eval_object']
-        return chamfer_distance(pred, gt) * 1000
+        return ChamferDistanceL2()(pred, gt) * 1000
 
     @classmethod
-    def _get_emd_distance(cls, pred, gt, eps=0.005, iterations=100):
-        emd_loss = cls.ITEMS[3]['eval_object']
-        dist, _ = emd_loss(pred, gt, eps, iterations)
-        emd_out = torch.mean(torch.sqrt(dist))
-        return emd_out * 1000
+    def _get_emd_distance(cls, pred, gt, eps=DEFAULT_EMD_EPS, iterations=DEFAULT_EMD_ITERATIONS):
+        return torch.tensor(compute_emd_raw(pred, gt, eps, iterations) * 1000, device=gt.device)
 
     def __init__(self, metric_name, values):
         self._items = Metrics.items()
@@ -159,7 +301,7 @@ class Metrics(object):
         if _index == -1:
             raise Exception('Invalid metric name to compare.')
 
-        _metric = self._items[i]
+        _metric = self._items[_index]
         _value = self._values[_index]
         other_value = other._values[_index]
         return _value > other_value if _metric['is_greater_better'] else _value < other_value
