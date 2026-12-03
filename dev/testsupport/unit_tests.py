@@ -10,6 +10,8 @@ import csv
 import json
 import os
 import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -146,12 +148,23 @@ def test_metrics():
     check('metrics_get_emd_placeholder', legacy[3].item() == 0.0)
     check('metrics_names', Metrics.names() == ['F-Score', 'CDL1', 'CDL2', 'EMDistance'])
 
-    raised = False
-    try:
-        compute_sample_metrics(origin_pred, origin_gt, require_emd=True)
-    except RuntimeError:
-        raised = True
-    check('emd_unavailable_raises', raised)
+    with patch.dict(sys.modules, {'extensions.emd': None}):
+        raised = False
+        try:
+            compute_sample_metrics(origin_pred, origin_gt, require_emd=True)
+        except RuntimeError:
+            raised = True
+        check('emd_unavailable_raises', raised)
+
+    def fake_emd(prediction, target, eps, iterations):
+        check('emd_prediction_has_batch_dimension', prediction.shape == (1, 2, 3))
+        check('emd_target_has_batch_dimension', target.shape == (1, 2, 3))
+        return prediction.new_tensor([[1.0, 9.0]]), None
+
+    fake_extension = SimpleNamespace(emd_module=SimpleNamespace(emdModule=lambda: fake_emd))
+    with patch.dict(sys.modules, {'extensions.emd': fake_extension}):
+        emd_metrics = compute_sample_metrics(origin_pred, origin_pred[0], require_emd=True)
+    check('emd_raw_mean_euclidean', close(emd_metrics['emd_raw'], 2.0))
 
 
 # ---------------------------------------------------------------------------

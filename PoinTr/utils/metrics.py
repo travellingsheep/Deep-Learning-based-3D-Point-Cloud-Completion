@@ -91,8 +91,9 @@ def compute_emd_raw(prediction, gt, eps=DEFAULT_EMD_EPS, iterations=DEFAULT_EMD_
             'EMD was requested but extensions.emd is not available in this '
             'environment: %s' % exc
         )
-    prediction = _as_point_cloud(prediction)
-    gt = _as_point_cloud(gt)
+    # The CUDA extension expects a batch, even for a single point cloud.
+    prediction = _as_point_cloud(prediction).unsqueeze(0)
+    gt = _as_point_cloud(gt).unsqueeze(0)
     with torch.no_grad():
         distance, _ = emd.emdModule()(prediction, gt, eps, iterations)
         return float(torch.mean(torch.sqrt(distance)).item())
