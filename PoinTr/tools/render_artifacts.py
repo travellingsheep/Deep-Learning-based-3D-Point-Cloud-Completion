@@ -6,7 +6,9 @@ CLI contract (fixed in dev/PCN前五项分工计划.md):
 Outputs under <artifacts_dir>/<split>/epoch_<epoch:03d>/:
 - cases.csv
 - Selected case sample.npz updated in-place (atomically) with 6 local error arrays
-- Selected case triptych.png (1800x600) and error.png (1200x600)
+- Selected case PNGs in images/, named
+  <case_type>_<rank:02d>_<taxonomy_id>_<model_id>__view_<view_id>_{triptych,error}.png
+  (1800x600 for triptych, 1200x600 for error)
 - sample_metrics.csv updated with triptych_path and error_image_path for selected cases
 """
 
@@ -557,6 +559,7 @@ def render_artifacts(
     """Run case selection, local error backfill, image rendering, and CSV path backfill."""
     artifacts_path = Path(artifacts_dir).resolve()
     eval_dir = artifacts_path / str(split) / f"epoch_{int(epoch):03d}"
+    images_dir = eval_dir / "images"
     sample_metrics_path = eval_dir / "sample_metrics.csv"
     cases_csv_path = eval_dir / "cases.csv"
 
@@ -605,9 +608,12 @@ def render_artifacts(
         gt = np.asarray(merged_arrays["gt"], dtype=np.float32)
 
         bounds = compute_shared_axis_bounds(valid_input, prediction, gt)
-        sample_dir = npz_path.parent
-        triptych_abs = sample_dir / "triptych.png"
-        error_abs = sample_dir / "error.png"
+        image_stem = (
+            f"{case_type}_{case_rank:02d}_{row['taxonomy_id']}_"
+            f"{row['model_id']}__view_{row['view_id']}"
+        )
+        triptych_abs = images_dir / f"{image_stem}_triptych.png"
+        error_abs = images_dir / f"{image_stem}_error.png"
 
         render_triptych(
             out_path=triptych_abs,

@@ -1,0 +1,101 @@
+2026-12-07 15:57:44,337 - PCN - INFO - Copy the Config file from ../../pcn-results/visualization/PCN.yaml to ./experiments\PCN\visualization\test_pcn_vis\config.yaml
+2026-12-07 15:57:45,022 - PCN - INFO - args.config : ../../pcn-results/visualization/PCN.yaml
+2026-12-07 15:57:45,022 - PCN - INFO - args.launcher : none
+2026-12-07 15:57:45,022 - PCN - INFO - args.local_rank : 0
+2026-12-07 15:57:45,022 - PCN - INFO - args.num_workers : 4
+2026-12-07 15:57:45,022 - PCN - INFO - args.seed : 0
+2026-12-07 15:57:45,022 - PCN - INFO - args.deterministic : False
+2026-12-07 15:57:45,022 - PCN - INFO - args.sync_bn : False
+2026-12-07 15:57:45,022 - PCN - INFO - args.exp_name : test_pcn_vis
+2026-12-07 15:57:45,022 - PCN - INFO - args.start_ckpts : None
+2026-12-07 15:57:45,022 - PCN - INFO - args.ckpts : ../../pcn-results/pcn-results/pcn_full_8522abf_20261202_012628/ckpt-best.pth
+2026-12-07 15:57:45,022 - PCN - INFO - args.val_freq : 1
+2026-12-07 15:57:45,022 - PCN - INFO - args.save_freq : 0
+2026-12-07 15:57:45,022 - PCN - INFO - args.save_val_pc : False
+2026-12-07 15:57:45,022 - PCN - INFO - args.resume : False
+2026-12-07 15:57:45,022 - PCN - INFO - args.test : True
+2026-12-07 15:57:45,022 - PCN - INFO - args.mode : None
+2026-12-07 15:57:45,022 - PCN - INFO - args.experiment_path : ./experiments\PCN\visualization\test_pcn_vis
+2026-12-07 15:57:45,022 - PCN - INFO - args.tfboard_path : ./experiments\PCN\visualization\TFBoard\test_pcn_vis
+2026-12-07 15:57:45,022 - PCN - INFO - args.log_name : PCN
+2026-12-07 15:57:45,022 - PCN - INFO - args.use_gpu : True
+2026-12-07 15:57:45,022 - PCN - INFO - args.distributed : False
+2026-12-07 15:57:45,028 - PCN - INFO - config.optimizer = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.optimizer.type : Adam
+2026-12-07 15:57:45,028 - PCN - INFO - config.optimizer.kwargs = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.optimizer.kwargs.lr : 0.0001
+2026-12-07 15:57:45,028 - PCN - INFO - config.optimizer.kwargs.weight_decay : 0
+2026-12-07 15:57:45,028 - PCN - INFO - config.scheduler = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.scheduler.type : StepLR
+2026-12-07 15:57:45,028 - PCN - INFO - config.scheduler.kwargs = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.scheduler.kwargs.step_size : 50
+2026-12-07 15:57:45,028 - PCN - INFO - config.scheduler.kwargs.gamma : 0.5
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_ = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.NAME : PCN
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.N_POINTS : 16384
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.N_RENDERINGS : 8
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train._base_.CARS : False
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train.others = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train.others.subset : train
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.train.others.bs : 32
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_ = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.NAME : PCN
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.N_POINTS : 16384
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.N_RENDERINGS : 8
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val._base_.CARS : False
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val.others = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val.others.subset : val
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.val.others.seed : 0
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_ = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.NAME : PCN
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.N_POINTS : 16384
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.N_RENDERINGS : 8
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test._base_.CARS : False
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test.others = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test.others.subset : test
+2026-12-07 15:57:45,028 - PCN - INFO - config.dataset.test.others.seed : 0
+2026-12-07 15:57:45,028 - PCN - INFO - config.model = edict()
+2026-12-07 15:57:45,028 - PCN - INFO - config.model.NAME : PCN
+2026-12-07 15:57:45,028 - PCN - INFO - config.model.num_pred : 16384
+2026-12-07 15:57:45,028 - PCN - INFO - config.model.encoder_channel : 1024
+2026-12-07 15:57:45,028 - PCN - INFO - config.total_bs : 32
+2026-12-07 15:57:45,028 - PCN - INFO - config.step_per_update : 1
+2026-12-07 15:57:45,028 - PCN - INFO - config.max_epoch : 150
+2026-12-07 15:57:45,028 - PCN - INFO - config.consider_metric : CDL1
+2026-12-07 15:57:45,034 - PCN - INFO - Distributed training: False
+2026-12-07 15:57:45,034 - PCN - INFO - Set random seed to 0, deterministic: False
+2026-12-07 15:57:45,082 - PCN - INFO - Tester start ... 
+2026-12-07 15:57:45,320 - PCN - INFO - Testing checkpoint ../../pcn-results/pcn-results/pcn_full_8522abf_20261202_012628/ckpt-best.pth (epoch 150)
+2026-12-07 15:57:45,320 - PCN - INFO - Loading weights from ../../pcn-results/pcn-results/pcn_full_8522abf_20261202_012628/ckpt-best.pth...
+2026-12-07 15:57:45,362 - PCN - INFO - ckpts @ 150 epoch( performance = {'F-Score': 0.6178935424016595, 'CDL1': 10.991438077180646, 'CDL2': 0.5091808309953194, 'EMDistance': 0.0})
+2026-12-07 16:38:17,753 - PCN - INFO - Test[200/1200] Taxonomy = 02933112 Sample = 1fe25f0be8d71d6ce2e1a0e8b25f573f Losses = ['15.5177', '0.6961', '10.3368', '0.3671'] Metrics = ['0.6554', '10.3368', '0.3671', '50.5131']
+2026-12-07 17:10:00,180 - PCN - INFO - Test[400/1200] Taxonomy = 02958343 Sample = a015b428cf628af3522dcdfaad316d22 Losses = ['14.4164', '0.6158', '9.8866', '0.3314'] Metrics = ['0.6578', '9.8866', '0.3314', '27.2600']
+2026-12-07 17:44:10,540 - PCN - INFO - Test[600/1200] Taxonomy = 03001627 Sample = faef9e4cff5fa61987be36ce60737655 Losses = ['14.7015', '0.5879', '10.6409', '0.3501'] Metrics = ['0.5616', '10.6409', '0.3501', '42.8312']
+2026-12-07 18:25:51,135 - PCN - INFO - Test[800/1200] Taxonomy = 04256520 Sample = 4c92e530e76f4ee3febad4f49b26ec52 Losses = ['20.2068', '1.0827', '13.2266', '0.4748'] Metrics = ['0.3992', '13.2266', '0.4748', '65.9949']
+2026-12-07 18:56:52,164 - PCN - INFO - Test[1000/1200] Taxonomy = 04379243 Sample = 79d0985603f7ff3be6c5cd45aa112726 Losses = ['13.6256', '0.4947', '9.3683', '0.2447'] Metrics = ['0.6516', '9.3683', '0.2447', '30.0952']
+2026-12-07 19:27:21,706 - PCN - INFO - Test[1200/1200] Taxonomy = 04530566 Sample = 294644520ccc2ce27795dd28016933fc Losses = ['8.1330', '0.1887', '5.5657', '0.0909'] Metrics = ['0.8928', '5.5657', '0.0909', '18.1427']
+2026-12-07 19:27:24,086 - PCN - INFO - [TEST] Metrics = ['0.6032', '11.0605', '0.4724', '39.3608']
+2026-12-07 19:27:24,129 - PCN - INFO - ============================ TEST RESULTS ============================
+2026-12-07 19:27:24,129 - PCN - INFO - Taxonomy	#Sample	F-Score	CDL1	CDL2	EMDistance	#ModelName	
+2026-12-07 19:27:24,129 - PCN - INFO - 02691156	150	0.845 	6.485 	0.183 	19.871 	airplane	
+2026-12-07 19:27:24,129 - PCN - INFO - 02933112	150	0.512 	12.343 	0.509 	49.977 	cabinet	
+2026-12-07 19:27:24,129 - PCN - INFO - 02958343	150	0.655 	9.728 	0.293 	32.954 	car	
+2026-12-07 19:27:24,129 - PCN - INFO - 03001627	150	0.511 	12.675 	0.562 	44.374 	chair	
+2026-12-07 19:27:24,129 - PCN - INFO - 03636649	150	0.542 	12.879 	0.702 	50.140 	lamp	
+2026-12-07 19:27:24,129 - PCN - INFO - 04256520	150	0.454 	13.607 	0.660 	47.927 	sofa	
+2026-12-07 19:27:24,129 - PCN - INFO - 04379243	150	0.650 	10.627 	0.474 	35.398 	table	
+2026-12-07 19:27:24,129 - PCN - INFO - 04530566	150	0.656 	10.141 	0.396 	34.245 	watercraft	
+2026-12-07 19:27:24,129 - PCN - INFO - Overall 		0.603 	11.061 	0.472 	39.361 	
