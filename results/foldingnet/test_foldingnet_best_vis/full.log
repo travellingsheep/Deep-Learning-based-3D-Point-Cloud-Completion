@@ -1,0 +1,225 @@
+2026-12-09 17:02:34,792 - FoldingNet - INFO - Copy the Config file from cfgs/PCN_models/FoldingNet.yaml to ./experiments\FoldingNet\PCN_models\test_foldingnet_best_vis\config.yaml
+2026-12-09 17:02:34,899 - FoldingNet - INFO - args.config : cfgs/PCN_models/FoldingNet.yaml
+2026-12-09 17:02:34,899 - FoldingNet - INFO - args.launcher : none
+2026-12-09 17:02:34,900 - FoldingNet - INFO - args.local_rank : 0
+2026-12-09 17:02:34,900 - FoldingNet - INFO - args.num_workers : 0
+2026-12-09 17:02:34,900 - FoldingNet - INFO - args.seed : 0
+2026-12-09 17:02:34,901 - FoldingNet - INFO - args.deterministic : False
+2026-12-09 17:02:34,901 - FoldingNet - INFO - args.sync_bn : False
+2026-12-09 17:02:34,901 - FoldingNet - INFO - args.exp_name : test_foldingnet_best_vis
+2026-12-09 17:02:34,901 - FoldingNet - INFO - args.start_ckpts : None
+2026-12-09 17:02:34,901 - FoldingNet - INFO - args.ckpts : ../../foldingnet-results/foldingnet_full_8522abf_20261203_235805/ckpt-best.pth
+2026-12-09 17:02:34,901 - FoldingNet - INFO - args.val_freq : 1
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.save_freq : 0
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.save_val_pc : False
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.resume : False
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.test : True
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.mode : None
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.experiment_path : ./experiments\FoldingNet\PCN_models\test_foldingnet_best_vis
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.tfboard_path : ./experiments\FoldingNet\PCN_models\TFBoard\test_foldingnet_best_vis
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.log_name : FoldingNet
+2026-12-09 17:02:34,902 - FoldingNet - INFO - args.use_gpu : True
+2026-12-09 17:02:34,903 - FoldingNet - INFO - args.distributed : False
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.optimizer = edict()
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.optimizer.type : Adam
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.optimizer.kwargs = edict()
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.optimizer.kwargs.lr : 0.0001
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.optimizer.kwargs.weight_decay : 0
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.scheduler = edict()
+2026-12-09 17:02:34,903 - FoldingNet - INFO - config.scheduler.type : StepLR
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.scheduler.kwargs = edict()
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.scheduler.kwargs.step_size : 50
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.scheduler.kwargs.gamma : 0.5
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.dataset = edict()
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.dataset.train = edict()
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.dataset.train._base_ = edict()
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.dataset.train._base_.NAME : PCN
+2026-12-09 17:02:34,904 - FoldingNet - INFO - config.dataset.train._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train._base_.N_POINTS : 16384
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train._base_.N_RENDERINGS : 8
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train._base_.CARS : False
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train.others = edict()
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train.others.subset : train
+2026-12-09 17:02:34,905 - FoldingNet - INFO - config.dataset.train.others.bs : 32
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val = edict()
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val._base_ = edict()
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val._base_.NAME : PCN
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val._base_.N_POINTS : 16384
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val._base_.N_RENDERINGS : 8
+2026-12-09 17:02:34,906 - FoldingNet - INFO - config.dataset.val._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.val._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.val._base_.CARS : False
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.val.others = edict()
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.val.others.subset : val
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.val.others.seed : 0
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.test = edict()
+2026-12-09 17:02:34,907 - FoldingNet - INFO - config.dataset.test._base_ = edict()
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.NAME : PCN
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.N_POINTS : 16384
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.N_RENDERINGS : 8
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test._base_.CARS : False
+2026-12-09 17:02:34,908 - FoldingNet - INFO - config.dataset.test.others = edict()
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.dataset.test.others.subset : test
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.dataset.test.others.seed : 0
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.model = edict()
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.model.NAME : FoldingNet
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.model.num_pred : 16384
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.model.encoder_channel : 1024
+2026-12-09 17:02:34,909 - FoldingNet - INFO - config.total_bs : 32
+2026-12-09 17:02:34,910 - FoldingNet - INFO - config.step_per_update : 1
+2026-12-09 17:02:34,910 - FoldingNet - INFO - config.max_epoch : 150
+2026-12-09 17:02:34,910 - FoldingNet - INFO - config.consider_metric : CDL1
+2026-12-09 17:02:34,910 - FoldingNet - INFO - Distributed training: False
+2026-12-09 17:02:34,910 - FoldingNet - INFO - Set random seed to 0, deterministic: False
+2026-12-09 17:02:34,963 - FoldingNet - INFO - Tester start ... 
+2026-12-09 17:02:34,973 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02691156, Name=airplane]
+2026-12-09 17:02:34,973 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02933112, Name=cabinet]
+2026-12-09 17:02:34,973 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02958343, Name=car]
+2026-12-09 17:02:34,974 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03001627, Name=chair]
+2026-12-09 17:02:34,974 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03636649, Name=lamp]
+2026-12-09 17:02:34,975 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04256520, Name=sofa]
+2026-12-09 17:02:34,975 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04379243, Name=table]
+2026-12-09 17:02:34,975 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04530566, Name=watercraft]
+2026-12-09 17:02:34,975 - PCNDATASET - INFO - Complete collecting files of the dataset. Total files: 1200
+2026-12-09 17:02:35,112 - FoldingNet - INFO - Testing checkpoint ../../foldingnet-results/foldingnet_full_8522abf_20261203_235805/ckpt-best.pth (epoch 146)
+2026-12-09 17:02:35,112 - FoldingNet - INFO - Loading weights from ../../foldingnet-results/foldingnet_full_8522abf_20261203_235805/ckpt-best.pth...
+2026-12-09 17:02:35,139 - FoldingNet - INFO - ckpts @ 146 epoch( performance = {'F-Score': 0.4485670793594186, 'CDL1': 11.914733905578032, 'CDL2': 0.5248189215035381, 'EMDistance': 0.0})
+[Open3D WARNING] Read PCD failed: unable to open file: G:/fudan/ShapeNetCompletion/test/partial/02691156/e431f79ac9f0266bca677733d59db4df/00.pcd
+[Open3D WARNING] Read PCD failed: unable to open file: G:/fudan/ShapeNetCompletion/test/complete/02691156/e431f79ac9f0266bca677733d59db4df.pcd
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "D:\000college\1cs\5courses-exluded\github_repo\Deep-Learning-based-3D-Point-Cloud-Completion\PoinTr\main.py", line 73, in main
+    test_net(args, config)
+  File "D:\000college\1cs\5courses-exluded\github_repo\Deep-Learning-based-3D-Point-Cloud-Completion\PoinTr\tools\runner.py", line 495, in test_net
+    test(base_model, test_dataloader, ChamferDisL1, ChamferDisL2, args, config, logger=logger,
+  File "D:\000college\1cs\5courses-exluded\github_repo\Deep-Learning-based-3D-Point-Cloud-Completion\PoinTr\tools\runner.py", line 518, in test
+    for idx, (taxonomy_ids, model_ids, data) in enumerate(test_dataloader):
+  File "E:\miniconda3\envs\pointr\lib\site-packages\torch\utils\data\dataloader.py", line 733, in __next__
+    data = self._next_data()
+  File "E:\miniconda3\envs\pointr\lib\site-packages\torch\utils\data\dataloader.py", line 789, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+  File "E:\miniconda3\envs\pointr\lib\site-packages\torch\utils\data\_utils\fetch.py", line 52, in fetch
+    data = [self.dataset[idx] for idx in possibly_batched_index]
+  File "E:\miniconda3\envs\pointr\lib\site-packages\torch\utils\data\_utils\fetch.py", line 52, in <listcomp>
+    data = [self.dataset[idx] for idx in possibly_batched_index]
+  File "D:\000college\1cs\5courses-exluded\github_repo\Deep-Learning-based-3D-Point-Cloud-Completion\PoinTr\datasets\PCNDataset.py", line 144, in __getitem__
+    partial, gt, meta = self._prepare_sample(sample)
+  File "D:\000college\1cs\5courses-exluded\github_repo\Deep-Learning-based-3D-Point-Cloud-Completion\PoinTr\datasets\PCNDataset.py", line 126, in _prepare_sample
+    assert gt.shape[0] == self.npoints
+AssertionError
+2026-12-09 17:04:44,127 - FoldingNet - INFO - Copy the Config file from cfgs/PCN_models/FoldingNet.yaml to ./experiments\FoldingNet\PCN_models\test_foldingnet_best_vis\config.yaml
+2026-12-09 17:04:44,228 - FoldingNet - INFO - args.config : cfgs/PCN_models/FoldingNet.yaml
+2026-12-09 17:04:44,229 - FoldingNet - INFO - args.launcher : none
+2026-12-09 17:04:44,229 - FoldingNet - INFO - args.local_rank : 0
+2026-12-09 17:04:44,229 - FoldingNet - INFO - args.num_workers : 0
+2026-12-09 17:04:44,229 - FoldingNet - INFO - args.seed : 0
+2026-12-09 17:04:44,229 - FoldingNet - INFO - args.deterministic : False
+2026-12-09 17:04:44,229 - FoldingNet - INFO - args.sync_bn : False
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.exp_name : test_foldingnet_best_vis
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.start_ckpts : None
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.ckpts : ../../foldingnet-results/foldingnet_full_8522abf_20261203_235805/ckpt-best.pth
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.val_freq : 1
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.save_freq : 0
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.save_val_pc : False
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.resume : False
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.test : True
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.mode : None
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.experiment_path : ./experiments\FoldingNet\PCN_models\test_foldingnet_best_vis
+2026-12-09 17:04:44,230 - FoldingNet - INFO - args.tfboard_path : ./experiments\FoldingNet\PCN_models\TFBoard\test_foldingnet_best_vis
+2026-12-09 17:04:44,231 - FoldingNet - INFO - args.log_name : FoldingNet
+2026-12-09 17:04:44,231 - FoldingNet - INFO - args.use_gpu : True
+2026-12-09 17:04:44,231 - FoldingNet - INFO - args.distributed : False
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.optimizer = edict()
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.optimizer.type : Adam
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.optimizer.kwargs = edict()
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.optimizer.kwargs.lr : 0.0001
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.optimizer.kwargs.weight_decay : 0
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.scheduler = edict()
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.scheduler.type : StepLR
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.scheduler.kwargs = edict()
+2026-12-09 17:04:44,231 - FoldingNet - INFO - config.scheduler.kwargs.step_size : 50
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.scheduler.kwargs.gamma : 0.5
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset = edict()
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train = edict()
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_ = edict()
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.NAME : PCN
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.N_POINTS : 16384
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.N_RENDERINGS : 8
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train._base_.CARS : False
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train.others = edict()
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train.others.subset : train
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.train.others.bs : 32
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.val = edict()
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.val._base_ = edict()
+2026-12-09 17:04:44,232 - FoldingNet - INFO - config.dataset.val._base_.NAME : PCN
+2026-12-09 17:04:44,233 - FoldingNet - INFO - config.dataset.val._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-09 17:04:44,233 - FoldingNet - INFO - config.dataset.val._base_.N_POINTS : 16384
+2026-12-09 17:04:44,233 - FoldingNet - INFO - config.dataset.val._base_.N_RENDERINGS : 8
+2026-12-09 17:04:44,233 - FoldingNet - INFO - config.dataset.val._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-09 17:04:44,233 - FoldingNet - INFO - config.dataset.val._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-09 17:04:44,233 - FoldingNet - INFO - config.dataset.val._base_.CARS : False
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.val.others = edict()
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.val.others.subset : val
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.val.others.seed : 0
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test = edict()
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_ = edict()
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.NAME : PCN
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.N_POINTS : 16384
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.N_RENDERINGS : 8
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.PARTIAL_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.COMPLETE_POINTS_PATH : G:/fudan/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test._base_.CARS : False
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test.others = edict()
+2026-12-09 17:04:44,234 - FoldingNet - INFO - config.dataset.test.others.subset : test
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.dataset.test.others.seed : 0
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.model = edict()
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.model.NAME : FoldingNet
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.model.num_pred : 16384
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.model.encoder_channel : 1024
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.total_bs : 32
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.step_per_update : 1
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.max_epoch : 150
+2026-12-09 17:04:44,235 - FoldingNet - INFO - config.consider_metric : CDL1
+2026-12-09 17:04:44,235 - FoldingNet - INFO - Distributed training: False
+2026-12-09 17:04:44,236 - FoldingNet - INFO - Set random seed to 0, deterministic: False
+2026-12-09 17:04:44,238 - FoldingNet - INFO - Tester start ... 
+2026-12-09 17:04:44,247 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02691156, Name=airplane]
+2026-12-09 17:04:44,247 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02933112, Name=cabinet]
+2026-12-09 17:04:44,247 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02958343, Name=car]
+2026-12-09 17:04:44,248 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03001627, Name=chair]
+2026-12-09 17:04:44,248 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03636649, Name=lamp]
+2026-12-09 17:04:44,248 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04256520, Name=sofa]
+2026-12-09 17:04:44,249 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04379243, Name=table]
+2026-12-09 17:04:44,249 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04530566, Name=watercraft]
+2026-12-09 17:04:44,249 - PCNDATASET - INFO - Complete collecting files of the dataset. Total files: 1200
+2026-12-09 17:04:44,360 - FoldingNet - INFO - Testing checkpoint ../../foldingnet-results/foldingnet_full_8522abf_20261203_235805/ckpt-best.pth (epoch 146)
+2026-12-09 17:04:44,360 - FoldingNet - INFO - Loading weights from ../../foldingnet-results/foldingnet_full_8522abf_20261203_235805/ckpt-best.pth...
+2026-12-09 17:04:44,385 - FoldingNet - INFO - ckpts @ 146 epoch( performance = {'F-Score': 0.4485670793594186, 'CDL1': 11.914733905578032, 'CDL2': 0.5248189215035381, 'EMDistance': 0.0})
+2026-12-09 17:12:32,988 - FoldingNet - INFO - Test[200/1200] Taxonomy = 02933112 Sample = 1fe25f0be8d71d6ce2e1a0e8b25f573f Losses = ['9.4183', '0.2975', '9.4183', '0.2975'] Metrics = ['0.5831', '9.4183', '0.2975', '43.7705']
+2026-12-09 17:23:36,191 - FoldingNet - INFO - Test[400/1200] Taxonomy = 02958343 Sample = a015b428cf628af3522dcdfaad316d22 Losses = ['9.2058', '0.2828', '9.2058', '0.2828'] Metrics = ['0.6064', '9.2058', '0.2828', '39.8681']
+2026-12-09 17:35:59,013 - FoldingNet - INFO - Test[600/1200] Taxonomy = 03001627 Sample = faef9e4cff5fa61987be36ce60737655 Losses = ['13.5256', '0.5781', '13.5256', '0.5781'] Metrics = ['0.3184', '13.5256', '0.5781', '56.1113']
+2026-12-09 17:42:08,080 - FoldingNet - INFO - Test[800/1200] Taxonomy = 04256520 Sample = 4c92e530e76f4ee3febad4f49b26ec52 Losses = ['13.2897', '0.4749', '13.2897', '0.4749'] Metrics = ['0.2419', '13.2897', '0.4749', '85.2308']
+2026-12-09 17:47:18,944 - FoldingNet - INFO - Test[1000/1200] Taxonomy = 04379243 Sample = 79d0985603f7ff3be6c5cd45aa112726 Losses = ['10.0541', '0.3972', '10.0541', '0.3972'] Metrics = ['0.5600', '10.0541', '0.3972', '52.2173']
+2026-12-09 17:52:31,305 - FoldingNet - INFO - Test[1200/1200] Taxonomy = 04530566 Sample = 294644520ccc2ce27795dd28016933fc Losses = ['5.8127', '0.1071', '5.8127', '0.1071'] Metrics = ['0.8569', '5.8127', '0.1071', '40.9697']
+2026-12-09 17:52:31,306 - FoldingNet - INFO - [TEST] Metrics = ['0.4344', '11.9601', '0.4974', '53.6606']
+2026-12-09 17:52:31,320 - FoldingNet - INFO - ============================ TEST RESULTS ============================
+2026-12-09 17:52:31,320 - FoldingNet - INFO - Taxonomy	#Sample	F-Score	CDL1	CDL2	EMDistance	#ModelName	
+2026-12-09 17:52:31,320 - FoldingNet - INFO - 02691156	150	0.694 	8.571 	0.275 	36.700 	airplane	
+2026-12-09 17:52:31,320 - FoldingNet - INFO - 02933112	150	0.348 	13.182 	0.563 	66.857 	cabinet	
+2026-12-09 17:52:31,320 - FoldingNet - INFO - 02958343	150	0.489 	11.056 	0.351 	48.501 	car	
+2026-12-09 17:52:31,320 - FoldingNet - INFO - 03001627	150	0.322 	13.190 	0.616 	60.624 	chair	
+2026-12-09 17:52:31,325 - FoldingNet - INFO - 03636649	150	0.362 	12.915 	0.613 	48.262 	lamp	
+2026-12-09 17:52:31,325 - FoldingNet - INFO - 04256520	150	0.294 	13.824 	0.612 	65.710 	sofa	
+2026-12-09 17:52:31,325 - FoldingNet - INFO - 04379243	150	0.489 	11.665 	0.534 	52.214 	table	
+2026-12-09 17:52:31,325 - FoldingNet - INFO - 04530566	150	0.476 	11.277 	0.415 	50.417 	watercraft	
+2026-12-09 17:52:31,325 - FoldingNet - INFO - Overall 		0.434 	11.960 	0.497 	53.661 	
