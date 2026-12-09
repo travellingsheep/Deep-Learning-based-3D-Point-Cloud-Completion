@@ -18,7 +18,14 @@ import os
 
 import numpy as np
 
+from .chamfer import CHAMFER_ZERO_FILTER
+
 METRIC_CONVENTIONS_FILENAME = 'metric_conventions.json'
+EVALUATION_VALID_POINTS = (
+    'CD-L1/CD-L2 keep x+y+z != 0 in prediction and ground truth. '
+    'Precision, recall, F-score, EMD and local error arrays use all points. '
+    'input_valid_mask excludes padding only from the displayed input cloud.'
+)
 
 SAMPLE_METRICS_FIELDS = [
     'run_id', 'split', 'epoch', 'taxonomy_id', 'model_id', 'view_id',
@@ -92,7 +99,8 @@ def ensure_metric_conventions(artifacts_root, fscore_threshold=0.01):
         return path
 
     conventions = {
-        'schema_version': 1,
+        'schema_version': 2,
+        'chamfer_zero_filter': CHAMFER_ZERO_FILTER,
         'distance_metric': 'euclidean',
         'fscore_threshold': float(fscore_threshold),
         'fscore_threshold_comparison': '<',
@@ -107,11 +115,7 @@ def ensure_metric_conventions(artifacts_root, fscore_threshold=0.01):
             'CDL2': 1000.0,
             'EMDistance': 1000.0,
         },
-        'valid_points': (
-            'Every predicted and ground-truth point participates. The zero padding of the '
-            '2048-point input is excluded through input_valid_mask, never by testing the '
-            'coordinate values, so a real point at the origin stays valid.'
-        ),
+        'valid_points': EVALUATION_VALID_POINTS,
         'input_normalization': {
             'center': [0.0, 0.0, 0.0],
             'scale': 1.0,
@@ -124,6 +128,22 @@ def ensure_metric_conventions(artifacts_root, fscore_threshold=0.01):
         'input_sample_indices': 'int64 (2048,), -1 marks a zero-padding row',
         'input_valid_mask': 'bool (2048,), identical to input_sample_indices >= 0',
     }
+    _atomic_write_text(path, lambda handle: handle.write(
+        json.dumps(conventions, indent=2, ensure_ascii=False) + '\n'))
+    return path
+
+
+def write_epoch_metric_conventions(artifacts_root, split, epoch):
+    """Record the current epoch's CD rule without relabelling historical epochs."""
+    root_path = ensure_metric_conventions(artifacts_root)
+    with open(root_path, 'r', encoding='utf-8') as handle:
+        conventions = json.load(handle)
+    conventions.update({
+        'schema_version': 2,
+        'chamfer_zero_filter': CHAMFER_ZERO_FILTER,
+        'valid_points': EVALUATION_VALID_POINTS,
+    })
+    path = os.path.join(epoch_dir(artifacts_root, split, epoch), METRIC_CONVENTIONS_FILENAME)
     _atomic_write_text(path, lambda handle: handle.write(
         json.dumps(conventions, indent=2, ensure_ascii=False) + '\n'))
     return path

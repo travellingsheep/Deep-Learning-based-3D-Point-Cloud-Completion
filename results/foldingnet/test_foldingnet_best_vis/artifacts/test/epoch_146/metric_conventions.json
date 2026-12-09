@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "distance_metric": "euclidean",
+  "fscore_threshold": 0.01,
+  "fscore_threshold_comparison": "<",
+  "cd_l1_raw": "(mean(d_pred) + mean(d_gt)) / 2",
+  "cd_l2_raw": "mean(d_pred ** 2) + mean(d_gt ** 2)",
+  "precision": "mean(d_pred < fscore_threshold)",
+  "recall": "mean(d_gt < fscore_threshold)",
+  "fscore": "2 * precision * recall / (precision + recall), 0 when precision + recall == 0",
+  "emd_raw": "mean(sqrt(approx_emd_sq)), eps=0.005, iterations=100; null when not computed",
+  "legacy_scaling": {
+    "CDL1": 1000.0,
+    "CDL2": 1000.0,
+    "EMDistance": 1000.0
+  },
+  "valid_points": "CD-L1/CD-L2 keep x+y+z != 0 in prediction and ground truth. Precision, recall, F-score, EMD and local error arrays use all points. input_valid_mask excludes padding only from the displayed input cloud.",
+  "input_normalization": {
+    "center": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": 1.0,
+    "rule": "PCN point cloud files are already centred on their bounding box and normalized to unit diagonal; the loader keeps those raw coordinates and applies no additional centering or scaling."
+  },
+  "input_sample_indices": "int64 (2048,), -1 marks a zero-padding row",
+  "input_valid_mask": "bool (2048,), identical to input_sample_indices >= 0",
+  "chamfer_zero_filter": "coordinate_sum_not_zero"
+}

@@ -9,17 +9,15 @@
 
 The public ``Metrics`` interface is kept backwards compatible with the
 training loop (``Metrics.names()``, ``Metrics.get()``, ``better_than`` ...),
-but the actual numbers are now computed from *unfiltered* point sets:
+with the following evaluation conventions:
 
 * Chamfer distances are Euclidean (not squared) for L1 and squared for L2,
-  averaging both directions.
+  taking the bidirectional average for L1 and sum for L2.
 * Precision / recall / F-score use a strict ``d < threshold`` comparison.
-* Real points at the origin ``(0, 0, 0)`` are kept: the legacy
-  ``ignore_zeros`` filter (which dropped points whose coordinate sum is zero)
-  is intentionally removed.
-* Every distance is computed once per direction and shared by all metrics, so
-  the numbers written to ``sample_metrics.csv`` and the numbers shown on
-  screen come from exactly the same computation.
+* CD-L1/CD-L2 keep only points with x+y+z != 0 in prediction and GT,
+  matching the official PoinTr evaluation rule.
+* Precision, recall, F-score and EMD use the complete point sets.
+* Differentiable training losses in ``extensions/chamfer_dist`` are unchanged.
 
 Distances are evaluated in row chunks with ``torch.cdist`` so a 16384 x 16384
 distance matrix (1 GB in float32) is never materialised.
@@ -27,6 +25,8 @@ distance matrix (1 GB in float32) is never materialised.
 
 import logging
 import torch
+
+from .chamfer import filter_chamfer_points
 
 DEFAULT_FSCORE_THRESHOLD = 0.01
 DEFAULT_EMD_EPS = 0.005
@@ -99,6 +99,22 @@ def compute_emd_raw(prediction, gt, eps=DEFAULT_EMD_EPS, iterations=DEFAULT_EMD_
         return float(torch.mean(torch.sqrt(distance)).item())
 
 
+def _chamfer_values(pred_to_gt, gt_to_pred):
+    return {
+        'cd_l1_raw': float((pred_to_gt.mean() + gt_to_pred.mean()).item() / 2.0),
+        'cd_l2_raw': float((pred_to_gt.pow(2).mean() + gt_to_pred.pow(2).mean()).item()),
+    }
+
+
+def compute_chamfer_metrics(prediction, gt):
+    """Compute only the two raw CD metrics with the official zero filter."""
+    prediction = filter_chamfer_points(_as_point_cloud(prediction))
+    gt = filter_chamfer_points(_as_point_cloud(gt))
+    return _chamfer_values(
+        _min_euclidean_distances(prediction, gt),
+        _min_euclidean_distances(gt, prediction))
+
+
 def compute_sample_metrics(prediction, gt, threshold=DEFAULT_FSCORE_THRESHOLD, require_emd=False):
     """Compute the raw (unscaled) metrics for a single sample pair.
 
@@ -114,8 +130,14 @@ def compute_sample_metrics(prediction, gt, threshold=DEFAULT_FSCORE_THRESHOLD, r
     pred_to_gt = _min_euclidean_distances(prediction, gt)
     gt_to_pred = _min_euclidean_distances(gt, prediction)
 
-    cd_l1_raw = (pred_to_gt.mean() + gt_to_pred.mean()).item() / 2.0
-    cd_l2_raw = (pred_to_gt.pow(2).mean() + gt_to_pred.pow(2).mean()).item()
+    cd_prediction = filter_chamfer_points(prediction)
+    cd_gt = filter_chamfer_points(gt)
+    if len(cd_prediction) == len(prediction) and len(cd_gt) == len(gt):
+        cd_metrics = _chamfer_values(pred_to_gt, gt_to_pred)
+    else:
+        cd_metrics = _chamfer_values(
+            _min_euclidean_distances(cd_prediction, cd_gt),
+            _min_euclidean_distances(cd_gt, cd_prediction))
 
     precision = (pred_to_gt < threshold).float().mean().item()
     recall = (gt_to_pred < threshold).float().mean().item()
@@ -125,8 +147,7 @@ def compute_sample_metrics(prediction, gt, threshold=DEFAULT_FSCORE_THRESHOLD, r
         fscore = 0.0
 
     metrics = {
-        'cd_l1_raw': float(cd_l1_raw),
-        'cd_l2_raw': float(cd_l2_raw),
+        **cd_metrics,
         'fscore': float(fscore),
         'precision': float(precision),
         'recall': float(recall),
@@ -155,16 +176,16 @@ class _ChamferBase(object):
 
 class ChamferDistanceL1(_ChamferBase):
     def _sample_value(self, prediction, gt):
-        pred_to_gt = _min_euclidean_distances(prediction, gt)
-        gt_to_pred = _min_euclidean_distances(gt, prediction)
-        return float(((pred_to_gt.mean() + gt_to_pred.mean()) / 2.0).item())
+        return _chamfer_values(
+            _min_euclidean_distances(prediction, gt),
+            _min_euclidean_distances(gt, prediction))['cd_l1_raw']
 
 
 class ChamferDistanceL2(_ChamferBase):
     def _sample_value(self, prediction, gt):
-        pred_to_gt = _min_euclidean_distances(prediction, gt)
-        gt_to_pred = _min_euclidean_distances(gt, prediction)
-        return float((pred_to_gt.pow(2).mean() + gt_to_pred.pow(2).mean()).item())
+        return _chamfer_values(
+            _min_euclidean_distances(prediction, gt),
+            _min_euclidean_distances(gt, prediction))['cd_l2_raw']
 
 
 class Metrics(object):
@@ -248,11 +269,13 @@ class Metrics(object):
 
     @classmethod
     def _get_chamfer_distancel1(cls, pred, gt):
-        return ChamferDistanceL1()(pred, gt) * 1000
+        return torch.tensor(compute_chamfer_metrics(pred, gt)['cd_l1_raw'] * 1000,
+                            device=gt.device)
 
     @classmethod
     def _get_chamfer_distancel2(cls, pred, gt):
-        return ChamferDistanceL2()(pred, gt) * 1000
+        return torch.tensor(compute_chamfer_metrics(pred, gt)['cd_l2_raw'] * 1000,
+                            device=gt.device)
 
     @classmethod
     def _get_emd_distance(cls, pred, gt, eps=DEFAULT_EMD_EPS, iterations=DEFAULT_EMD_ITERATIONS):

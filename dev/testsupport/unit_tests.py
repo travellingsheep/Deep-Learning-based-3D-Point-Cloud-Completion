@@ -48,9 +48,13 @@ def _brute_force_metrics(pred, gt, threshold):
     d_gt = np.sqrt(((gt[:, None, :] - pred[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
     precision = float((d_pred < threshold).mean())
     recall = float((d_gt < threshold).mean())
+    pred = pred[pred.sum(axis=1) != 0]
+    gt = gt[gt.sum(axis=1) != 0]
+    cd_pred = np.linalg.norm(pred[:, None, :] - gt[None, :, :], axis=2).min(axis=1)
+    cd_gt = np.linalg.norm(gt[:, None, :] - pred[None, :, :], axis=2).min(axis=1)
     return {
-        'cd_l1_raw': float((d_pred.mean() + d_gt.mean()) / 2.0),
-        'cd_l2_raw': float((d_pred ** 2).mean() + (d_gt ** 2).mean()),
+        'cd_l1_raw': float((cd_pred.mean() + cd_gt.mean()) / 2.0),
+        'cd_l2_raw': float((cd_pred ** 2).mean() + (cd_gt ** 2).mean()),
         'precision': precision,
         'recall': recall,
         'fscore': 0.0 if precision + recall == 0 else 2 * precision * recall / (precision + recall),
@@ -99,22 +103,22 @@ def test_sampling():
 
 
 # ---------------------------------------------------------------------------
-# 2. metrics: unfiltered origin, strict threshold, brute-force agreement
+# 2. metrics: filtered CD, unfiltered F-score, strict threshold
 # ---------------------------------------------------------------------------
 def test_metrics():
     origin_pred = torch.tensor([[[0.0, 0.0, 0.0], [10.0, 10.0, 10.0]]])
-    origin_gt = torch.tensor([[[0.0, 0.0, 0.0]]])
+    origin_gt = torch.tensor([[[0.0, 0.0, 0.0], [10.0, 10.0, 9.0]]])
     metrics = compute_sample_metrics(origin_pred, origin_gt)
     expected = _brute_force_metrics(
         origin_pred[0].numpy(), origin_gt[0].numpy(), 0.01)
     for name in ('cd_l1_raw', 'cd_l2_raw', 'precision', 'recall', 'fscore'):
         check('origin_%s' % name, close(metrics[name], expected[name], 1e-6),
               '%r vs %r' % (metrics[name], expected[name]))
-    # The old ignore_zeros filter dropped the origin point and reported ~8.66.
-    check('origin_not_dropped', metrics['cd_l1_raw'] < 5.0, metrics)
+    check('origin_dropped_only_for_cd', close(metrics['cd_l1_raw'], 1.0), metrics)
+    check('origin_retained_for_fscore', close(metrics['fscore'], 0.5), metrics)
 
-    pred = torch.tensor([[[0.0099, 0.0, 0.0], [0.0100001, 0.0, 0.0], [0.02, 0.0, 0.0]]])
-    gt = torch.zeros(1, 1, 3)
+    pred = torch.tensor([[[1.0099, 0.0, 0.0], [1.0100001, 0.0, 0.0], [1.02, 0.0, 0.0]]])
+    gt = torch.tensor([[[1.0, 0.0, 0.0]]])
     metrics = compute_sample_metrics(pred, gt)
     check('strict_threshold', close(metrics['precision'], 1.0 / 3.0, 1e-6), metrics['precision'])
 

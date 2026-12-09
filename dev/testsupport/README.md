@@ -39,8 +39,9 @@ python dev\testsupport\make_smoke_data.py
 ```
 
 生成 `dev/pcn_smoke_data/{train,val,test}/`：8 类 × 2 model；GT 16384 点；partial 283~2047 点
-（全部 < 2048，覆盖补零分支）；每类第一个模型的 partial[0] 是真实原点 `(0,0,0)`，用于验证
-"按坐标和过滤"缺陷已消除。train 每个 model 有 8 个 view，val/test 各 1 个。
+（全部 < 2048，覆盖补零分支）；每类第一个模型的 partial[0] 是真实原点 `(0,0,0)`。
+输入采样保留真实原点；评估 CD 按官方坐标和规则过滤，F-score 使用完整点集。
+train 每个 model 有 8 个 view，val/test 各 1 个。
 
 ## 2. 单元测试（采样 / 指标 / CSV+NPZ / 确定性 / validate 导出）
 
@@ -49,9 +50,12 @@ python dev\testsupport\make_smoke_data.py
 python ..\dev\testsupport\unit_tests.py
 ```
 
-覆盖 82 个断言：确定性采样与补零、`derive_sample_seed` 稳定、原点保留、严格 `<0.01`、
+覆盖：确定性采样与补零、`derive_sample_seed` 稳定、CD 过滤与 F-score 保留原点、严格 `<0.01`、
 `p+r==0`、与 numpy 暴力实现一致、`Metrics.get` 的 ×1000 口径、CSV 表头/空 EMD、
 三种 aggregation、NPZ 六数组与 dtype、两实例同样本完全一致、validate 导出与 TB 无 EMD 占位。
+
+项目根目录执行 `python dev/testsupport/test_cd_filter.py`，检查在线/离线 CD、官方 CUDA 扩展对照、
+重算只修改两个 CD、NPZ 不变、逐 epoch 指标约定，以及重新选图后旧图片引用的清理。
 
 ## 3. CPU 冒烟：训练 + 验证 + 测试
 

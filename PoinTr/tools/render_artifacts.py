@@ -19,6 +19,7 @@ import csv
 import io
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -29,6 +30,9 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 import numpy as np
 from scipy.spatial import cKDTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from utils.chamfer import CHAMFER_ZERO_FILTER, filter_chamfer_points
 
 
 REQUIRED_NPZ_KEYS = (
@@ -121,8 +125,10 @@ def _to_posix_relpath(target_path: Path, artifacts_dir: Path) -> str:
     return rel.replace("\\", "/")
 
 
-def load_metric_conventions(artifacts_dir: Path) -> Dict[str, Any]:
-    path = artifacts_dir / "metric_conventions.json"
+def load_metric_conventions(artifacts_dir: Path, eval_dir: Optional[Path] = None) -> Dict[str, Any]:
+    path = (eval_dir or artifacts_dir) / "metric_conventions.json"
+    if not path.exists():
+        path = artifacts_dir / "metric_conventions.json"
     if not path.exists():
         return {"fscore_threshold": 0.01, "threshold_comparison": "strict_less_than"}
     with open(path, "r", encoding="utf-8") as f:
@@ -216,6 +222,18 @@ def select_cases(
     return selected
 
 
+def compute_chamfer_metrics(prediction: np.ndarray, gt: np.ndarray) -> Dict[str, float]:
+    """Compute evaluation CD with the official float32 coordinate-sum mask."""
+    prediction = filter_chamfer_points(np.asarray(prediction, dtype=np.float32)).astype(np.float64)
+    gt = filter_chamfer_points(np.asarray(gt, dtype=np.float32)).astype(np.float64)
+    pred_to_gt = cKDTree(gt).query(prediction, k=1)[0]
+    gt_to_pred = cKDTree(prediction).query(gt, k=1)[0]
+    return {
+        "cd_l1_raw": float((pred_to_gt.mean() + gt_to_pred.mean()) / 2.0),
+        "cd_l2_raw": float((pred_to_gt ** 2).mean() + (gt_to_pred ** 2).mean()),
+    }
+
+
 def compute_local_error_arrays(
     prediction: np.ndarray,
     gt: np.ndarray,
@@ -243,8 +261,7 @@ def compute_local_error_arrays(
     pred_hit_mask = (pred_to_gt_distance < float(threshold)).astype(np.bool_)
     gt_hit_mask = (gt_to_pred_distance < float(threshold)).astype(np.bool_)
 
-    cd_l1_raw = float((pred_to_gt_distance.mean() + gt_to_pred_distance.mean()) / 2.0)
-    cd_l2_raw = float((pred_to_gt_distance ** 2).mean() + (gt_to_pred_distance ** 2).mean())
+    cd_metrics = compute_chamfer_metrics(prediction, gt)
     precision = float(pred_hit_mask.mean())
     recall = float(gt_hit_mask.mean())
     fscore = (
@@ -262,8 +279,7 @@ def compute_local_error_arrays(
         "gt_hit_mask": gt_hit_mask,
     }
     metrics = {
-        "cd_l1_raw": cd_l1_raw,
-        "cd_l2_raw": cd_l2_raw,
+        **cd_metrics,
         "precision": precision,
         "recall": recall,
         "fscore": fscore,
@@ -563,7 +579,9 @@ def render_artifacts(
     sample_metrics_path = eval_dir / "sample_metrics.csv"
     cases_csv_path = eval_dir / "cases.csv"
 
-    conventions = load_metric_conventions(artifacts_path)
+    conventions = load_metric_conventions(artifacts_path, eval_dir)
+    if conventions.get("chamfer_zero_filter") != CHAMFER_ZERO_FILTER:
+        raise ValueError("CD filtering is not recorded for this epoch; run tools/recompute_cd.py first.")
     threshold = (
         float(fscore_threshold)
         if fscore_threshold is not None
@@ -578,6 +596,18 @@ def render_artifacts(
     existing_annotations = (
         {} if overwrite_cases_annotations else _read_existing_case_annotations(cases_csv_path)
     )
+    previous_images = {
+        row.get(col, "") for row in sample_rows
+        for col in ("triptych_path", "error_image_path") if row.get(col)
+    }
+    if cases_csv_path.exists():
+        with cases_csv_path.open("r", encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                previous_images.update(row.get(col, "") for col in
+                                       ("triptych_path", "error_image_path") if row.get(col))
+    for row in sample_rows:
+        row["triptych_path"] = ""
+        row["error_image_path"] = ""
     selected = select_cases(sample_rows, count_per_group=count_per_group)
 
     row_by_key: Dict[SampleKey, Dict[str, str]] = {_make_sample_key(r): r for r in sample_rows}
@@ -677,6 +707,14 @@ def render_artifacts(
 
     _write_csv_atomic(cases_csv_path, CASES_FIELDS, case_rows)
     _write_csv_atomic(sample_metrics_path, fieldnames, sample_rows)
+
+    current_images = {
+        row[col] for row in case_rows for col in ("triptych_path", "error_image_path")
+    }
+    for relative in previous_images - current_images:
+        path = (artifacts_path / relative).resolve()
+        if path.parent == images_dir.resolve() and path.name.endswith(("_triptych.png", "_error.png")):
+            path.unlink(missing_ok=True)
 
     return {
         "eval_dir": str(eval_dir),

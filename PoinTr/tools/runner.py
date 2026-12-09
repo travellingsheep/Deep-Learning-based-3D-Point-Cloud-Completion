@@ -283,7 +283,7 @@ def _to_float(value):
 
 
 def _write_epoch_artifacts(artifacts_root, run_id, split, epoch, rows):
-    eval_artifacts.ensure_metric_conventions(artifacts_root)
+    eval_artifacts.write_epoch_metric_conventions(artifacts_root, split, epoch)
     if not rows:
         return
     eval_artifacts.write_sample_metrics_csv(artifacts_root, split, epoch, rows)

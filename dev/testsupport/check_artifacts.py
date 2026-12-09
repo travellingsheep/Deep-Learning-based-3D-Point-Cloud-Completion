@@ -76,6 +76,10 @@ def metrics_of(arrays):
     precision = float((d_pred < 0.01).mean())
     recall = float((d_gt < 0.01).mean())
     fscore = 0.0 if precision + recall == 0 else 2 * precision * recall / (precision + recall)
+    pred = arrays['prediction'][arrays['prediction'].sum(axis=1) != 0].astype(np.float64)
+    gt = arrays['gt'][arrays['gt'].sum(axis=1) != 0].astype(np.float64)
+    d_pred = cKDTree(gt).query(pred, k=1)[0]
+    d_gt = cKDTree(pred).query(gt, k=1)[0]
     return {
         'cd_l1_raw': float((d_pred.mean() + d_gt.mean()) / 2),
         'cd_l2_raw': float((d_pred ** 2).mean() + (d_gt ** 2).mean()),
