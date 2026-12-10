@@ -84,6 +84,10 @@ def run_net(args, config, train_writer=None, val_writer=None):
 
     # trainval
     # training
+    is_pcn = config.model.NAME == 'PCN'
+    n_batches = len(train_dataloader)
+    # Checkpoints are saved at epoch boundaries; resume with the same loader/batch config.
+    global_step = start_epoch * (n_batches // config.step_per_update)
     base_model.zero_grad()
     for epoch in range(start_epoch, config.max_epoch + 1):
         if args.distributed:
@@ -100,11 +104,12 @@ def run_net(args, config, train_writer=None, val_writer=None):
         epoch_sparse_loss_sum = 0.0
         epoch_dense_loss_sum = 0.0
         epoch_total_loss_sum = 0.0
+        fine_loss_weight_start = None
+        fine_loss_weight_end = None
 
         num_iter = 0
 
         base_model.train()  # set model to training mode
-        n_batches = len(train_dataloader)
         for idx, (taxonomy_ids, model_ids, data) in enumerate(train_dataloader):
             data_time.update(time.time() - batch_start_time)
             npoints = config.dataset.train._base_.N_POINTS
@@ -129,8 +134,13 @@ def run_net(args, config, train_writer=None, val_writer=None):
             ret = base_model(partial)
             
             sparse_loss, dense_loss = base_model.module.get_loss(ret, gt, epoch)
-         
-            _loss = sparse_loss + dense_loss 
+
+            fine_loss_weight = base_model.module.get_loss_weight(global_step) if is_pcn else 1.0
+            if is_pcn:
+                if fine_loss_weight_start is None:
+                    fine_loss_weight_start = fine_loss_weight
+                fine_loss_weight_end = fine_loss_weight
+            _loss = sparse_loss + fine_loss_weight * dense_loss
             _loss.backward()
 
             # forward
@@ -138,6 +148,7 @@ def run_net(args, config, train_writer=None, val_writer=None):
                 torch.nn.utils.clip_grad_norm_(base_model.parameters(), getattr(config, 'grad_norm_clip', 10), norm_type=2)
                 num_iter = 0
                 optimizer.step()
+                global_step += 1
                 base_model.zero_grad()
 
             if args.distributed:
@@ -150,7 +161,7 @@ def run_net(args, config, train_writer=None, val_writer=None):
             batch_samples = int(partial.size(0)) * (int(getattr(args, 'world_size', 1)) if args.distributed else 1)
             sparse_raw = float(sparse_loss.item())
             dense_raw = float(dense_loss.item())
-            total_raw = sparse_raw + dense_raw
+            total_raw = sparse_raw + fine_loss_weight * dense_raw
             epoch_sample_count += batch_samples
             epoch_sparse_loss_sum += sparse_raw * batch_samples
             epoch_dense_loss_sum += dense_raw * batch_samples
@@ -164,6 +175,8 @@ def run_net(args, config, train_writer=None, val_writer=None):
                 train_writer.add_scalar('Loss/Batch/Sparse', sparse_raw * 1000, n_itr)
                 train_writer.add_scalar('Loss/Batch/Dense', dense_raw * 1000, n_itr)
                 train_writer.add_scalar('Loss/Batch/Total', total_raw * 1000, n_itr)
+                if is_pcn:
+                    train_writer.add_scalar('Loss/Batch/FineWeight', fine_loss_weight, n_itr)
 
             batch_time.update(time.time() - batch_start_time)
             batch_start_time = time.time()
@@ -171,7 +184,8 @@ def run_net(args, config, train_writer=None, val_writer=None):
             if idx % 100 == 0:
                 print_log('[Epoch %d/%d][Batch %d/%d] BatchTime = %.3f (s) DataTime = %.3f (s) Losses = %s lr = %.6f' %
                             (epoch, config.max_epoch, idx + 1, n_batches, batch_time.val(), data_time.val(),
-                            ['%.4f' % l for l in losses.val()], optimizer.param_groups[0]['lr']), logger = logger)
+                            ['%.4f' % l for l in losses.val()], optimizer.param_groups[0]['lr']) +
+                            (f' Total = {total_raw * 1000:.4f} alpha = {fine_loss_weight:g}' if is_pcn else ''), logger = logger)
 
             if config.scheduler.type == 'GradualWarmup':
                 if n_itr < config.scheduler.kwargs_2.total_epoch:
@@ -193,6 +207,9 @@ def run_net(args, config, train_writer=None, val_writer=None):
             train_writer.add_scalar('Loss/Epoch/Dense', losses.avg(1), epoch)
             train_writer.add_scalar('Loss/Epoch/Total', total_loss_raw * 1000, epoch)
             train_writer.add_scalar('LR/Epoch', epoch_lr, epoch)
+            if is_pcn:
+                train_writer.add_scalar('Loss/Epoch/FineWeightStart', fine_loss_weight_start, epoch)
+                train_writer.add_scalar('Loss/Epoch/FineWeightEnd', fine_loss_weight_end, epoch)
         if getattr(args, 'local_rank', 0) == 0:
             record_training_history(
                 artifacts_dir=artifacts_dir,
@@ -203,6 +220,8 @@ def run_net(args, config, train_writer=None, val_writer=None):
                 fine_loss_raw=fine_loss_raw,
                 total_loss_raw=total_loss_raw,
                 learning_rate=epoch_lr,
+                fine_loss_weight_start=fine_loss_weight_start,
+                fine_loss_weight_end=fine_loss_weight_end,
             )
         print_log('[Training] EPOCH: %d EpochTime = %.3f (s) Losses = %s' %
             (epoch,  epoch_end_time - epoch_start_time, ['%.4f' % l for l in losses.avg()]), logger = logger)

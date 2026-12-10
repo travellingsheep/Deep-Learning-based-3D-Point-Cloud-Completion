@@ -32,6 +32,8 @@ TRAINING_HISTORY_FIELDS = [
     "fine_loss_raw",
     "total_loss_raw",
     "learning_rate",
+    "fine_loss_weight_start",
+    "fine_loss_weight_end",
 ]
 
 SNAPSHOT_SKIP_DIRS = {
@@ -702,11 +704,14 @@ def record_training_history(
     fine_loss_raw: float,
     total_loss_raw: float,
     learning_rate: float,
+    fine_loss_weight_start: Optional[float] = None,
+    fine_loss_weight_end: Optional[float] = None,
 ) -> Path:
     """Append or overwrite one epoch row in ``artifacts/training_history.csv``.
 
     When resuming training, an existing row with the same ``epoch`` is replaced
-    instead of duplicated.
+    instead of duplicated. Fine-loss weights are the first/last batch values;
+    total_loss_raw is the epoch mean of the weighted training objective.
     """
     artifacts_path = Path(artifacts_dir)
     artifacts_path.mkdir(parents=True, exist_ok=True)
@@ -734,6 +739,8 @@ def record_training_history(
         "fine_loss_raw": repr(float(fine_loss_raw)),
         "total_loss_raw": repr(float(total_loss_raw)),
         "learning_rate": repr(float(learning_rate)),
+        "fine_loss_weight_start": "" if fine_loss_weight_start is None else repr(float(fine_loss_weight_start)),
+        "fine_loss_weight_end": "" if fine_loss_weight_end is None else repr(float(fine_loss_weight_end)),
     }
 
     buf = io.StringIO()

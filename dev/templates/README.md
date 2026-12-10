@@ -84,14 +84,16 @@
 
 ## 5. 训练历史
 
-[training_history.csv](training_history.csv) 每行对应一个训练 epoch，所有字段必填。
+[training_history.csv](training_history.csv) 每行对应一个训练 epoch；PCN 填写全部字段，其他模型的细输出权重字段留空。
 
 | 字段 | 含义 |
 | --- | --- |
 | run_id、epoch | 实验与 epoch。 |
 | sample_count | 本轮实际进入损失计算的训练样本数，不包含被 drop_last 丢弃的样本。 |
-| coarse_loss_raw、fine_loss_raw、total_loss_raw | 按实际处理样本数加权平均的未缩放损失，当前 PCN 的总损失为前两项之和。 |
+| coarse_loss_raw、fine_loss_raw | 按实际处理样本数加权平均的原始粗、细输出损失，均未乘损失权重，也未乘以 1,000。 |
+| total_loss_raw | 每个 batch 先计算实际训练目标，再按样本数求本轮平均；PCN 为 `coarse + alpha * fine`，未乘以 1,000。 |
 | learning_rate | 本轮开始时实际使用的学习率，当前 PCN 单一学习率配置使用一个数值。 |
+| fine_loss_weight_start、fine_loss_weight_end | 本轮首个、末个 batch 使用的细输出权重 alpha；粗输出权重固定为 1。逐 batch 权重保存在 TensorBoard 的 `Loss/Batch/FineWeight`。 |
 
 <a id="metric-conventions"></a>
 

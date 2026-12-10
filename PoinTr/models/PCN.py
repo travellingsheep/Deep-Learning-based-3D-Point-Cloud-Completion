@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from .build import MODELS
-from extensions.chamfer_dist import ChamferDistanceL2
+from extensions.chamfer_dist import ChamferDistanceL1
 
 @MODELS.register_module()
 class PCN(nn.Module):
@@ -9,19 +9,20 @@ class PCN(nn.Module):
         super().__init__()
         self.number_fine = config.num_pred
         self.encoder_channel = config.encoder_channel
+        self.use_bn = getattr(config, 'use_bn', True)
         grid_size = 4 # set default
         self.grid_size = grid_size
         assert self.number_fine % grid_size**2 == 0
         self.number_coarse = self.number_fine // (grid_size ** 2 )
         self.first_conv = nn.Sequential(
             nn.Conv1d(3,128,1),
-            nn.BatchNorm1d(128),
+            nn.BatchNorm1d(128) if self.use_bn else nn.Identity(),
             nn.ReLU(inplace=True),
             nn.Conv1d(128,256,1)
         )
         self.second_conv = nn.Sequential(
             nn.Conv1d(512,512,1),
-            nn.BatchNorm1d(512),
+            nn.BatchNorm1d(512) if self.use_bn else nn.Identity(),
             nn.ReLU(inplace=True),
             nn.Conv1d(512,self.encoder_channel,1)
         )
@@ -34,10 +35,10 @@ class PCN(nn.Module):
         )
         self.final_conv = nn.Sequential(
             nn.Conv1d(1024+3+2,512,1),
-            nn.BatchNorm1d(512),
+            nn.BatchNorm1d(512) if self.use_bn else nn.Identity(),
             nn.ReLU(inplace=True),
             nn.Conv1d(512,512,1),
-            nn.BatchNorm1d(512),
+            nn.BatchNorm1d(512) if self.use_bn else nn.Identity(),
             nn.ReLU(inplace=True),
             nn.Conv1d(512,3,1)
         )
@@ -47,12 +48,23 @@ class PCN(nn.Module):
         self.build_loss_func()
 
     def build_loss_func(self):
-        self.loss_func = ChamferDistanceL2()
+        self.loss_func = ChamferDistanceL1()
 
     def get_loss(self, ret, gt, epoch=0):
         loss_coarse = self.loss_func(ret[0], gt)
         loss_fine = self.loss_func(ret[1], gt)
         return loss_coarse, loss_fine
+
+    @staticmethod
+    def get_loss_weight(global_step):
+        # Match the inclusive boundaries of the original TF piecewise_constant.
+        if global_step <= 10000:
+            return 0.01
+        if global_step <= 20000:
+            return 0.1
+        if global_step <= 50000:
+            return 0.5
+        return 1.0
 
     def forward(self, xyz):
         bs , n , _ = xyz.shape
