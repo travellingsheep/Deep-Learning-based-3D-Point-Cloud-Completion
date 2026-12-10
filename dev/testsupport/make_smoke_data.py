@@ -5,12 +5,17 @@ Layout (all paths relative to the repository root)::
     dev/pcn_smoke_data/<split>/partial/<taxonomy_id>/<model_id>/<view>.pcd
     dev/pcn_smoke_data/<split>/complete/<taxonomy_id>/<model_id>.pcd
 
-* every complete cloud has exactly 16384 points;
-* every partial cloud has between 283 and 2047 points (the real PCN range);
+* every complete cloud has exactly ``--num_points`` points (default 16384);
+* every partial cloud has between 283 and 2047 points (the real PCN range),
+  clipped to ``num_points - 1`` when the complete cloud is smaller;
 * one partial cloud of every category contains the true origin ``(0, 0, 0)`` so
   the smoke test can verify that the metric code never drops it.
 
 The generator is deterministic: rerunning it produces byte-identical data.
+
+The AdaPoinTr CPU smoke test needs a smaller ground truth (its ``get_loss``
+compares 16k prediction points with 16k GT points, which is too slow on CPU), so
+it generates ``dev/adapointr_smoke_data`` with ``--num_points 1024``.
 """
 
 import json
@@ -30,9 +35,8 @@ def _rng(*parts):
     return np.random.default_rng(seed)
 
 
-def _complete_cloud(taxonomy_id, model_id):
+def _complete_cloud(taxonomy_id, model_id, n=16384):
     rng = _rng('complete', taxonomy_id, model_id)
-    n = 16384
     # Points on a sphere of radius 0.5, slightly squashed per category so the
     # categories differ from each other.
     axis = int(taxonomy_id) % 3
@@ -72,7 +76,7 @@ def _write_pcd(path, points):
     o3d.io.write_point_cloud(path, cloud, write_ascii=True, compressed=False)
 
 
-def build(category_file, output_root):
+def build(category_file, output_root, num_points=16384):
     with open(category_file, 'r', encoding='utf-8') as handle:
         categories = json.load(handle)
     written = 0
@@ -81,7 +85,7 @@ def build(category_file, output_root):
         for split in ('train', 'val', 'test'):
             model_ids = category[split]
             for position, model_id in enumerate(model_ids):
-                complete = _complete_cloud(taxonomy_id, model_id)
+                complete = _complete_cloud(taxonomy_id, model_id, n=num_points)
                 complete_path = os.path.join(
                     output_root, split, 'complete', taxonomy_id, '%s.pcd' % model_id)
                 _write_pcd(complete_path, complete)
@@ -100,7 +104,14 @@ def build(category_file, output_root):
 
 
 if __name__ == '__main__':
-    repo_root = REPO_ROOT
-    category_file = os.path.join(repo_root, 'dev', 'pcn_smoke', 'PCN.json')
-    output_root = os.path.join(repo_root, 'dev', 'pcn_smoke_data')
-    build(category_file, output_root)
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--category_file',
+                        default=os.path.join(REPO_ROOT, 'dev', 'pcn_smoke', 'PCN.json'))
+    parser.add_argument('--output_root',
+                        default=os.path.join(REPO_ROOT, 'dev', 'pcn_smoke_data'))
+    parser.add_argument('--num_points', type=int, default=16384,
+                        help='number of points in every complete cloud')
+    cli_args = parser.parse_args()
+    build(cli_args.category_file, cli_args.output_root, num_points=cli_args.num_points)

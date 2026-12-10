@@ -21,6 +21,7 @@ runs/
 dev/_testdeps/
 dev/_tmp/
 dev/pcn_smoke_data/
+dev/adapointr_smoke_data/
 
 # Python
 __pycache__/
