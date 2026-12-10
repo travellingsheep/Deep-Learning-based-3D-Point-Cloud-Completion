@@ -32,7 +32,7 @@ def get_args():
     parser.add_argument('--start_ckpts', type = str, default=None, help = 'reload used ckpt path')
     parser.add_argument('--ckpts', type = str, default=None, help = 'test used ckpt path')
     parser.add_argument('--val_freq', type = int, default=1, help = 'val freq')
-    parser.add_argument('--save_freq', type = int, default=0, help = 'periodic checkpoint archive interval in epochs (0 to disable)')
+    parser.add_argument('--save_freq', type = int, default=1, help = 'periodic checkpoint archive interval in epochs (default: 1, 0 to disable)')
     parser.add_argument(
         '--save_val_pc',
         action='store_true',
