@@ -4,7 +4,8 @@
 所有脚本只依赖：Python 3.13、torch 2.15.0+cpu、numpy、scipy、open3d、matplotlib、
 easydict、h5py、transforms3d、tensorboardX、timm（后几项可用 `dev/_testdeps` 提供）。
 
-`dev/_testdeps/`、`dev/_tmp/`、`dev/pcn_smoke_data/` 已在仓库根 `.gitignore` 中忽略。
+`dev/_testdeps/`、`dev/_tmp/`、`dev/pcn_smoke_data/`、`dev/adapointr_smoke_data/` 已在仓库根
+`.gitignore` 中忽略。
 
 ## 0. 环境
 
@@ -27,7 +28,9 @@ $env:PYTHONPATH = "$PWD;$repo\dev\_testdeps;$repo\dev\testsupport\stubs"
 ```
 
 `stubs/` 中的 `chamfer.py`、`gridding.py`、`gridding_distance.py`、`cubic_feature_sampling.py`、
-`pointnet2_ops/` 只是让 `models/__init__.py` 能在没有 CUDA 扩展时 import；PCN 冒烟不使用它们。
+`pointnet2_ops/` 让 `models/__init__.py` 能在没有 CUDA 扩展时 import。其中 `chamfer.py` 与
+`pointnet2_ops/pointnet2_utils.py` 已实现为纯 PyTorch 的可微版本，供 AdaPoinTr 冒烟使用（见第 6 节）；
+`gridding*`、`cubic_feature_sampling` 仍只是 import 占位，PCN 冒烟不使用它们。
 `run_smoke.py` / `smoke_inference.py` 还会把 `Tensor.cuda`/`Module.cuda` 打成恒等，
 以绕过 `models/PCN.py:46` 写死的 `.cuda()`。
 
@@ -91,3 +94,26 @@ python ..\dev\testsupport\smoke_inference.py
 
 构造 3000 点与 500 点（含原点）两个点云，各跑两次推理，校验 5 数组 NPZ（无 gt）、
 `input[i] == raw[indices[i]]`、补零、索引唯一、两次运行索引完全一致。
+
+## 6. AdaPoinTr（第四个 baseline）的 CPU 冒烟
+
+AdaPoinTr 真的会调用 FPS / grouping / three_nn 和 `chamfer.backward`，所以 `stubs/` 里这两个模块
+已从 import-only 升级为可微实现（`chamfer.py`、`pointnet2_ops/pointnet2_utils.py`）；
+`gridding*`、`cubic_feature_sampling` 仍只是占位（PCN/AdaPoinTr 的 PCN 配置不用它们）。
+反向语义照抄 `extensions/chamfer_dist/chamfer.cu`（不含交叉项），不能用 autograd 当基准。
+
+```powershell
+# 仓库根：生成 1024 点的合成 GT（PCNDataset 断言 gt 点数 == N_POINTS，故不能复用 16384 那份）
+python dev\testsupport\make_smoke_data.py --output_root dev\adapointr_smoke_data --num_points 1024
+
+# PoinTr/：CPU 上跑通 train -> validate -> test -> artifacts
+python ..\dev\testsupport\run_adapointr_smoke.py train
+python ..\dev\testsupport\run_adapointr_smoke.py test
+
+# 仓库根：14 个单元测试
+python dev\testsupport\test_adapointr.py
+```
+
+配置 `dev/adapointr_smoke/AdaPoinTr_smoke_cpu.yaml`（1024 点、32 queries、128 维、1 epoch），
+产物在 `experiments/AdaPoinTr_smoke_cpu/adapointr_smoke/adapointr_smoke/`。GPU 上的正式训练见
+`PoinTr/AdaPoinTr实验环境说明.md`。
