@@ -56,6 +56,28 @@ python main.py --config cfgs/PCN_models/PCN_no_bn.yaml --exp_name pcn_cd_l1_alph
 
 选择需要的配置运行。两条命令均从随机初始化开始，种子均为 `0`，产物分别保存。若实验名已用于其他训练，换一个新的 `--exp_name`，避免混合产物。
 
+### Linux 服务器指定 GPU
+
+在服务器上激活项目环境并进入 `PoinTr/` 后，通过环境变量 `CUDA_VISIBLE_DEVICES` 指定训练进程可见的 GPU，无需修改 YAML 或增加 Python 参数。GPU 编号从 `0` 开始，8 张卡通常为 `0～7`。
+
+例如开启 BN 的实验使用 GPU 3：
+
+```bash
+CUDA_VISIBLE_DEVICES=3 python main.py --config cfgs/PCN_models/PCN_bn.yaml --exp_name pcn_cd_l1_alpha_bn --seed 0
+```
+
+关闭 BN 的实验使用 GPU 4：
+
+```bash
+CUDA_VISIBLE_DEVICES=4 python main.py --config cfgs/PCN_models/PCN_no_bn.yaml --exp_name pcn_cd_l1_alpha_no_bn --seed 0
+```
+
+上述命令可分别在两个终端运行。只暴露一张卡时，该卡在进程内部编号为 `cuda:0`，因此代码中的 `.cuda()` 使用的就是所选 GPU。当前默认训练入口使用 `DataParallel`，未限制可见 GPU 时会使用全部可见卡；单卡训练时填写单个编号。续训命令也在前面加同样的环境变量，并在末尾追加 `--resume`。
+
+GPU 设置不会改变第 4 节的产物路径，并会记录到 `run.json` 的实际配置硬件信息中。服务器训练前，将数据 YAML 中的点云路径改为服务器实际路径；仓库当前配置仍指向 Windows 的 `G:` 盘。以上单卡命令已按入口代码核对，尚未在 8 卡服务器实跑。
+
+环境变量说明：[PyTorch CUDA 环境变量](https://docs.pytorch.org/docs/stable/cuda_environment_variables.html)。
+
 当前配置为 Adam、初始学习率 `0.0001`、batch size `32`、每个 batch 更新一次参数，学习率每 50 个 epoch 乘以 `0.5`。`max_epoch=150`，当前循环包含 epoch `0～150`，共 151 轮。默认每轮验证一次，根据验证集 CD-L1 选择最佳权重。
 
 细输出权重按优化器累计更新步数变化。令 `s` 为计算当前损失前已完成的更新次数：
