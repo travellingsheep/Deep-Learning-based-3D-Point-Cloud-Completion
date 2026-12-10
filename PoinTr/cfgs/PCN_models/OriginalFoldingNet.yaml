@@ -1,0 +1,45 @@
+# Original FoldingNet (Yang et al., CVPR 2018; arXiv:1712.07262v2; merlresearch/FoldingNet)
+# Training setup aligned with the original paper & official MERL implementation:
+# - Adam(lr=1e-4, betas=(0.9, 0.999), weight_decay=1e-6) with fixed learning rate (gamma=1.0)
+# - Graph-based encoder (k=16 symmetric K-NN, 3x3 local covariance, 512-d codeword, no BN)
+# - Folding-based decoder ([-0.3, 0.3]^2 regular 2D grid, 128x128=16384 for PCN, no BN)
+# - Extended Chamfer Distance loss (Eq. 1): per-sample max of directional Euclidean mean distances
+# - total_bs=16, max_epoch=300 (matches official merlresearch/FoldingNet common.py)
+optimizer : {
+  type: Adam,
+  kwargs: {
+  lr : 0.0001,
+  betas : [0.9, 0.999],
+  weight_decay : 0.000001
+}}
+scheduler: {
+  type: StepLR,
+  kwargs: {
+  step_size: 1000,
+  gamma : 1.0
+}}
+
+dataset : {
+  train : { _base_: cfgs/dataset_configs/PCN.yaml,
+            others: {subset: 'train'}},
+  val : { _base_: cfgs/dataset_configs/PCN.yaml,
+            others: {subset: 'val'}},
+  test : { _base_: cfgs/dataset_configs/PCN.yaml,
+            others: {subset: 'test'}}}
+
+model : {
+  NAME: OriginalFoldingNet,
+  num_pred: 16384,
+  encoder_channel: 512,
+  k: 16,
+  grid_range: 0.3,
+  symmetric_graph: true,
+  include_self_in_pool: false,
+  mask_zero_points: false,
+  loss_type: 'cd_l1_max',
+  loss_eps: 0.000001}
+total_bs : 16
+step_per_update : 1
+max_epoch : 300
+
+consider_metric: CDL1
