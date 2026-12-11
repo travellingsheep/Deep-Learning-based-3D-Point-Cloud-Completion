@@ -56,12 +56,14 @@ python -m pip install "git+https://github.com/erikwijmans/Pointnet2_PyTorch.git#
 
 ## 4. 训练
 
+本轮固定要求：**所有训练和续训命令显式使用 `--save_freq 1`，每个 epoch 保存一份独立的 `ckpt-epoch-XXX.pth`**，同时保留 best / last checkpoint。
+
 单卡（例：一张 24 GB 显卡，`total_bs=16`，即每步 16×16384 点）：
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python main.py \
   --config cfgs/PCN_models/AdaPoinTr.yaml \
-  --exp_name adapointr_pcn --num_workers 8 --seed 0
+  --exp_name adapointr_pcn --num_workers 8 --seed 0 --save_freq 1
 ```
 
 多卡（`total_bs` 会按 `world_size` 均分，见 `main.py:50-53`；保持 16 或相应调大）：
@@ -71,7 +73,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 python -m torch.distributed.launch \
   --nproc_per_node=4 --master_port 12345 main.py \
   --launcher pytorch --sync_bn \
   --config cfgs/PCN_models/AdaPoinTr.yaml \
-  --exp_name adapointr_pcn_4gpu --num_workers 8 --seed 0
+  --exp_name adapointr_pcn_4gpu --num_workers 8 --seed 0 --save_freq 1
 ```
 
 要点：
@@ -80,30 +82,45 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 python -m torch.distributed.launch \
   或减小 `dataset.train.others.bs`。**同一组实验必须保持 `total_bs` 一致**，否则和 PCN/PoinTr 不可比。
 - 规模参考：train 28,974 样本 / `total_bs=16` ≈ **1,811 iter/epoch**，600 epoch ≈ 108.7 万次迭代；
   官方在 8×V100 上训练，单卡可行但需要数天，建议 ≥2 卡并先用 `max_epoch: 5` 冒烟确认 loss 下降。
-- 首次运行前确认没有旧的 `experiments/AdaPoinTr_PCN/...` 目录，否则会续训而不是从头训练。
+- 从头训练使用新的实验名，避免混合旧产物；只有显式指定 `--resume` 才恢复训练轮次和优化器状态。
 
 ## 5. 断点续训与测试
 
 ```bash
-# 从指定 checkpoint 继续（只载入模型权重，见 tools/runner.py:35）
-python main.py --config cfgs/PCN_models/AdaPoinTr.yaml --exp_name adapointr_pcn \
-  --start_ckpts experiments/AdaPoinTr_PCN/adapointr_pcn/adapointr_pcn/ckpt-last.pth
+# 恢复同名实验的 ckpt-last.pth，继续训练轮次和优化器状态
+CUDA_VISIBLE_DEVICES=0 python main.py --config cfgs/PCN_models/AdaPoinTr.yaml --exp_name adapointr_pcn \
+  --resume --seed 0 --save_freq 1
 
 # 测试：--test 时 exp_name 自动加 test_ 前缀，--ckpts 指定权重，结果写 artifacts/ 下的 CSV/NPZ
-python main.py --config cfgs/PCN_models/AdaPoinTr.yaml --exp_name adapointr_pcn \
-  --test --ckpts experiments/AdaPoinTr_PCN/adapointr_pcn/adapointr_pcn/ckpt-best.pth
+CUDA_VISIBLE_DEVICES=0 python main.py --config cfgs/PCN_models/AdaPoinTr.yaml --exp_name adapointr_pcn \
+  --test --ckpts experiments/AdaPoinTr/PCN_models/adapointr_pcn/ckpt-best.pth --seed 0
 ```
 
 - 实验目录规则（`PoinTr/utils/parser.py:77-83`）：
   `experiments/<配置文件名>/<配置父目录>/<exp_name>`，例如
-  `experiments/AdaPoinTr_PCN/adapointr_pcn/adapointr_pcn/`。
+  `experiments/AdaPoinTr/PCN_models/adapointr_pcn/`；测试目录为
+  `experiments/AdaPoinTr/PCN_models/test_adapointr_pcn/`。
 - 产物：`ckpt-best.pth`（按 CDL1 选出的最优）、`ckpt-last.pth`、`ckpt-epoch-XXX.pth`（`--save_freq`）、
   `full.log`；`artifacts/` 根下有 `metric_conventions.json`、`model_config.json`、`run.json`、
   `training_history.csv`、`source_snapshot/git_diff.patch`，逐样本结果在
   `artifacts/<split>/epoch_<epoch:03d>/`（`sample_metrics.csv`、`metric_summary.csv`、
   `samples/<taxonomy_id>/<model_id>__view_<view_id>/sample.npz`）。
-- 指标口径与另外两个 baseline 完全一致（`utils/metric_utils.py` 的 `Metrics`）：CD-L1 ×1000、
+- 指标口径与已有 baseline 共用 `utils/metrics.py`：CD-L1 ×1000、
   CD-L2 ×1000、F-Score@0.01、EMD；聚合用逐样本均值。
+
+validation 不计算 EMD；最终 `--test` 默认尝试计算 EMD（`eps=0.005`、100 次迭代），无需额外开关。
+若计算抛出 `RuntimeError`，会继续测试其他指标，CSV 的 `emd_raw` 留空；完整指标对比前须确认该列全部有值。
+CD-L1/CD-L2 对预测和 GT 保留 `x+y+z != 0` 的点，F-score 和 EMD 使用完整点集。
+
+测试正常完成后保存全量测试点云 NPZ（PCN test 为 1,200 个样本），PNG 另行离线生成。
+例如实际测试的 checkpoint 为 epoch 600：
+
+```bash
+python tools/render_artifacts.py --artifacts_dir experiments/AdaPoinTr/PCN_models/test_adapointr_pcn/artifacts --split test --epoch 600
+```
+
+`600` 须替换为测试日志实际加载的 epoch。默认选 CD-L1 最好、最差各 5 例，生成三联图与误差图，
+保存在该轮目录的 `images/` 下；此步骤读取已保存点云，无需重新推理。
 
 ## 6. 代码与配置改动（相对上游）
 
@@ -185,13 +202,13 @@ pip install "git+https://github.com/erikwijmans/Pointnet2_PyTorch.git#egg=pointn
 # 1) 训练（4 卡示例，600 epoch）
 python -m torch.distributed.launch --nproc_per_node=4 --master_port 12345 main.py \
   --launcher pytorch --sync_bn --config cfgs/PCN_models/AdaPoinTr.yaml \
-  --exp_name adapointr_pcn_4gpu --num_workers 8 --seed 0
+  --exp_name adapointr_pcn_4gpu --num_workers 8 --seed 0 --save_freq 1
 
 # 2) 测试
 python main.py --config cfgs/PCN_models/AdaPoinTr.yaml --exp_name adapointr_pcn_4gpu \
-  --test --ckpts experiments/AdaPoinTr_PCN/adapointr_pcn_4gpu/adapointr_pcn_4gpu/ckpt-best.pth
+  --test --ckpts experiments/AdaPoinTr/PCN_models/adapointr_pcn_4gpu/ckpt-best.pth --seed 0
 
 # 3) 抽取指标（与 PCN/PoinTr 相同的口径）
-#    逐类目 + 总体均值都在 summary CSV 里
-cat experiments/AdaPoinTr_PCN/adapointr_pcn_4gpu/test_adapointr_pcn_4gpu/artifacts/test/epoch_600/metric_summary.csv
+#    逐类目 + 总体均值都在 summary CSV 里；600 替换为实际 checkpoint epoch
+cat experiments/AdaPoinTr/PCN_models/test_adapointr_pcn_4gpu/artifacts/test/epoch_600/metric_summary.csv
 ```
