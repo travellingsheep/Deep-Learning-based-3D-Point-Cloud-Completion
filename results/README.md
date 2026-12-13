@@ -1,6 +1,6 @@
-# PCN、FoldingNet 与 PoinTr 测试结果汇总
+# PCN、FoldingNet、PoinTr 与 AdaPoinTr 测试结果汇总
 
-整理日期：2026-12-09。下表均来自本目录中三次实际测试的 CSV，不使用验证集指标或论文结果代替本地测试。
+整理日期：2026-12-13。下表均来自本目录中四次实际测试的 CSV，不使用验证集指标或论文结果代替本地测试。
 
 ## 共同评估口径
 
@@ -16,38 +16,39 @@
 | PCN | 150 | 1200 | 11.0605 | 0.4724 | 0.6032 | 0.6036 | 0.6211 | 39.3608 |
 | FoldingNet | 146 | 1200 | 11.9601 | 0.4974 | 0.4344 | 0.7282 | 0.3474 | 53.6606 |
 | PoinTr | 298 | 1200 | 7.8183 | 0.2447 | 0.7620 | 0.7923 | 0.7420 | 27.5525 |
+| AdaPoinTr | 310 | 1200 | 6.5184 | 0.1906 | 0.8442 | 0.8901 | 0.8091 | 24.1098 |
 
-本次测试中，PoinTr 的平均 CD-L1、CD-L2、F-score 和 EMD 最优。不同指标分别反映距离误差、阈值内覆盖情况和匹配误差，不能仅用其中一个指标替代其余指标。
+本次测试中，AdaPoinTr 在全部六项指标（CD-L1、CD-L2、F-score、Precision、Recall、EMD）上均达到最优，其次为 PoinTr。不同指标分别反映距离误差、阈值内覆盖情况和匹配误差，不能仅用其中一个指标替代其余指标。
 
 ## 分类 CD-L1 ×1000
 
 每类 150 个样本，越低越好。
 
-| 类别 | taxonomy_id | PCN | FoldingNet | PoinTr |
-| --- | --- | ---: | ---: | ---: |
-| 飞机 | 02691156 | 6.4847 | 8.5715 | 4.6455 |
-| 柜子 | 02933112 | 12.3429 | 13.1820 | 9.8871 |
-| 汽车 | 02958343 | 9.7284 | 11.0559 | 8.4705 |
-| 椅子 | 03001627 | 12.6746 | 13.1904 | 8.4675 |
-| 灯 | 03636649 | 12.8789 | 12.9153 | 6.7421 |
-| 沙发 | 04256520 | 13.6067 | 13.8239 | 10.1513 |
-| 桌子 | 04379243 | 10.6275 | 11.6646 | 7.1293 |
-| 船 | 04530566 | 10.1408 | 11.2772 | 7.0530 |
+| 类别 | taxonomy_id | PCN | FoldingNet | PoinTr | AdaPoinTr |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 飞机 | 02691156 | 6.4847 | 8.5715 | 4.6455 | 3.5889 |
+| 柜子 | 02933112 | 12.3429 | 13.1820 | 9.8871 | 8.8811 |
+| 汽车 | 02958343 | 9.7284 | 11.0559 | 8.4705 | 7.4140 |
+| 椅子 | 03001627 | 12.6746 | 13.1904 | 8.4675 | 6.8443 |
+| 灯 | 03636649 | 12.8789 | 12.9153 | 6.7421 | 5.3292 |
+| 沙发 | 04256520 | 13.6067 | 13.8239 | 10.1513 | 8.3622 |
+| 桌子 | 04379243 | 10.6275 | 11.6646 | 7.1293 | 5.9811 |
+| 船 | 04530566 | 10.1408 | 11.2772 | 7.0530 | 5.7461 |
 
 ## 分类 F-score@0.01
 
 每类 150 个样本，越高越好。
 
-| 类别 | taxonomy_id | PCN | FoldingNet | PoinTr |
-| --- | --- | ---: | ---: | ---: |
-| 飞机 | 02691156 | 0.8446 | 0.6943 | 0.9231 |
-| 柜子 | 02933112 | 0.5124 | 0.3484 | 0.6605 |
-| 汽车 | 02958343 | 0.6545 | 0.4885 | 0.7218 |
-| 椅子 | 03001627 | 0.5109 | 0.3225 | 0.7229 |
-| 灯 | 03636649 | 0.5418 | 0.3623 | 0.8237 |
-| 沙发 | 04256520 | 0.4541 | 0.2939 | 0.6298 |
-| 桌子 | 04379243 | 0.6505 | 0.4893 | 0.8157 |
-| 船 | 04530566 | 0.6564 | 0.4759 | 0.7984 |
+| 类别 | taxonomy_id | PCN | FoldingNet | PoinTr | AdaPoinTr |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 飞机 | 02691156 | 0.8446 | 0.6943 | 0.9231 | 0.9627 |
+| 柜子 | 02933112 | 0.5124 | 0.3484 | 0.6605 | 0.7328 |
+| 汽车 | 02958343 | 0.6545 | 0.4885 | 0.7218 | 0.7950 |
+| 椅子 | 03001627 | 0.5109 | 0.3225 | 0.7229 | 0.8399 |
+| 灯 | 03636649 | 0.5418 | 0.3623 | 0.8237 | 0.9010 |
+| 沙发 | 04256520 | 0.4541 | 0.2939 | 0.6298 | 0.7575 |
+| 桌子 | 04379243 | 0.6505 | 0.4893 | 0.8157 | 0.8975 |
+| 船 | 04530566 | 0.6564 | 0.4759 | 0.7984 | 0.8670 |
 
 ## 测试文件与图片
 
@@ -58,6 +59,7 @@
 | PCN | [full.log](pcn/test_pcn_vis/full.log) | [sample_metrics.csv](pcn/test_pcn_vis/artifacts/test/epoch_150/sample_metrics.csv) | [metric_summary.csv](pcn/test_pcn_vis/artifacts/test/epoch_150/metric_summary.csv) | [cases.csv](pcn/test_pcn_vis/artifacts/test/epoch_150/cases.csv) | [images/](pcn/test_pcn_vis/artifacts/test/epoch_150/images/) |
 | FoldingNet | [full.log](foldingnet/test_foldingnet_best_vis/full.log) | [sample_metrics.csv](foldingnet/test_foldingnet_best_vis/artifacts/test/epoch_146/sample_metrics.csv) | [metric_summary.csv](foldingnet/test_foldingnet_best_vis/artifacts/test/epoch_146/metric_summary.csv) | [cases.csv](foldingnet/test_foldingnet_best_vis/artifacts/test/epoch_146/cases.csv) | [images/](foldingnet/test_foldingnet_best_vis/artifacts/test/epoch_146/images/) |
 | PoinTr | [full.log](pointr/test_pointr_best_vis/full.log) | [sample_metrics.csv](pointr/test_pointr_best_vis/artifacts/test/epoch_298/sample_metrics.csv) | [metric_summary.csv](pointr/test_pointr_best_vis/artifacts/test/epoch_298/metric_summary.csv) | [cases.csv](pointr/test_pointr_best_vis/artifacts/test/epoch_298/cases.csv) | [images/](pointr/test_pointr_best_vis/artifacts/test/epoch_298/images/) |
+| AdaPoinTr | [full.log](adapointr/test_adapointr_pcn_4gpu/full.log) | [sample_metrics.csv](adapointr/test_adapointr_pcn_4gpu/artifacts/test/epoch_310/sample_metrics.csv) | [metric_summary.csv](adapointr/test_adapointr_pcn_4gpu/artifacts/test/epoch_310/metric_summary.csv) | [cases.csv](adapointr/test_adapointr_pcn_4gpu/artifacts/test/epoch_310/cases.csv) | [images/](adapointr/test_adapointr_pcn_4gpu/artifacts/test/epoch_310/images/) |
 
 已有训练曲线分别保留在各模型的 `curves/` 中。训练损失及学习率曲线保持原样；历史验证 CD 曲线未过滤零点，不代表当前修正后的 CD 口径。原始 `full.log` 中的 CD 也是重算前的历史值，修正后的数值以 CSV 为准。本归档沿用 PCN 的精简结构，不包含 `sample.npz`、checkpoint 或运行配置；CSV 中的 `pointcloud_path`、`checkpoint_path` 是原实验 artifacts 内部的相对路径，不代表本归档中存在对应文件。图片路径则已按本归档结构核对可用。
 

@@ -1,0 +1,144 @@
+2026-12-13 10:52:00,357 - AdaPoinTr - INFO - Copy the Config file from cfgs/PCN_models/AdaPoinTr.yaml to ./experiments/AdaPoinTr/PCN_models/test_adapointr_pcn_4gpu/config.yaml
+2026-12-13 10:52:02,775 - AdaPoinTr - INFO - args.config : cfgs/PCN_models/AdaPoinTr.yaml
+2026-12-13 10:52:02,775 - AdaPoinTr - INFO - args.launcher : none
+2026-12-13 10:52:02,775 - AdaPoinTr - INFO - args.local_rank : 0
+2026-12-13 10:52:02,775 - AdaPoinTr - INFO - args.num_workers : 4
+2026-12-13 10:52:02,775 - AdaPoinTr - INFO - args.seed : 0
+2026-12-13 10:52:02,775 - AdaPoinTr - INFO - args.deterministic : False
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.sync_bn : False
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.exp_name : test_adapointr_pcn_4gpu
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.start_ckpts : None
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.ckpts : /root/shared-nvme/repo/PoinTr/experiments/AdaPoinTr/PCN_models/adapointr_pcn_4gpu/ckpt-best.pth
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.val_freq : 1
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.save_freq : 1
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.save_val_pc : False
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.resume : False
+2026-12-13 10:52:02,776 - AdaPoinTr - INFO - args.test : True
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - args.mode : None
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - args.experiment_path : ./experiments/AdaPoinTr/PCN_models/test_adapointr_pcn_4gpu
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - args.tfboard_path : ./experiments/AdaPoinTr/PCN_models/TFBoard/test_adapointr_pcn_4gpu
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - args.log_name : AdaPoinTr
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - args.use_gpu : True
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - args.distributed : False
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - config.optimizer = edict()
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - config.optimizer.type : AdamW
+2026-12-13 10:52:02,777 - AdaPoinTr - INFO - config.optimizer.kwargs = edict()
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.optimizer.kwargs.lr : 0.0001
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.optimizer.kwargs.weight_decay : 0.0005
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.scheduler = edict()
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.scheduler.type : LambdaLR
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.scheduler.kwargs = edict()
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.scheduler.kwargs.decay_step : 21
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.scheduler.kwargs.lr_decay : 0.9
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.scheduler.kwargs.lowest_decay : 0.02
+2026-12-13 10:52:02,778 - AdaPoinTr - INFO - config.bnmscheduler = edict()
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.bnmscheduler.type : Lambda
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.bnmscheduler.kwargs = edict()
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.bnmscheduler.kwargs.decay_step : 21
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.bnmscheduler.kwargs.bn_decay : 0.5
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.bnmscheduler.kwargs.bn_momentum : 0.9
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.bnmscheduler.kwargs.lowest_decay : 0.01
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.dataset = edict()
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.dataset.train = edict()
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.dataset.train._base_ = edict()
+2026-12-13 10:52:02,779 - AdaPoinTr - INFO - config.dataset.train._base_.NAME : PCN
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train._base_.N_POINTS : 16384
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train._base_.N_RENDERINGS : 8
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train._base_.PARTIAL_POINTS_PATH : /dev/shm/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train._base_.COMPLETE_POINTS_PATH : /dev/shm/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train._base_.CARS : False
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train.others = edict()
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train.others.subset : train
+2026-12-13 10:52:02,780 - AdaPoinTr - INFO - config.dataset.train.others.bs : 16
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val = edict()
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_ = edict()
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.NAME : PCN
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.N_POINTS : 16384
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.N_RENDERINGS : 8
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.PARTIAL_POINTS_PATH : /dev/shm/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.COMPLETE_POINTS_PATH : /dev/shm/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-13 10:52:02,781 - AdaPoinTr - INFO - config.dataset.val._base_.CARS : False
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.val.others = edict()
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.val.others.subset : val
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.val.others.seed : 0
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test = edict()
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test._base_ = edict()
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test._base_.NAME : PCN
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test._base_.N_POINTS : 16384
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test._base_.N_RENDERINGS : 8
+2026-12-13 10:52:02,782 - AdaPoinTr - INFO - config.dataset.test._base_.PARTIAL_POINTS_PATH : /dev/shm/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.dataset.test._base_.COMPLETE_POINTS_PATH : /dev/shm/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.dataset.test._base_.CARS : False
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.dataset.test.others = edict()
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.dataset.test.others.subset : test
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.dataset.test.others.seed : 0
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.model = edict()
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.model.NAME : AdaPoinTr
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.model.num_query : 512
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.model.num_points : 16384
+2026-12-13 10:52:02,783 - AdaPoinTr - INFO - config.model.center_num : [512, 256]
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.global_feature_dim : 1024
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_type : graph
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.decoder_type : fc
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_config = edict()
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_config.embed_dim : 384
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_config.depth : 6
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_config.num_heads : 6
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_config.k : 8
+2026-12-13 10:52:02,784 - AdaPoinTr - INFO - config.model.encoder_config.n_group : 2
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.encoder_config.mlp_ratio : 2.0
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.encoder_config.block_style_list : ['attn-graph', 'attn', 'attn', 'attn', 'attn', 'attn']
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.encoder_config.combine_style : concat
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.decoder_config = edict()
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.decoder_config.embed_dim : 384
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.decoder_config.depth : 8
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.decoder_config.num_heads : 6
+2026-12-13 10:52:02,785 - AdaPoinTr - INFO - config.model.decoder_config.k : 8
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.model.decoder_config.n_group : 2
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.model.decoder_config.mlp_ratio : 2.0
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.model.decoder_config.self_attn_block_style_list : ['attn-graph', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn']
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.model.decoder_config.self_attn_combine_style : concat
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.model.decoder_config.cross_attn_block_style_list : ['attn-graph', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn']
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.model.decoder_config.cross_attn_combine_style : concat
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.total_bs : 16
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.step_per_update : 1
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.max_epoch : 600
+2026-12-13 10:52:02,786 - AdaPoinTr - INFO - config.consider_metric : CDL1
+2026-12-13 10:52:02,787 - AdaPoinTr - INFO - Distributed training: False
+2026-12-13 10:52:02,787 - AdaPoinTr - INFO - Set random seed to 0, deterministic: False
+2026-12-13 10:52:02,787 - AdaPoinTr - INFO - Tester start ... 
+2026-12-13 10:52:02,793 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02691156, Name=airplane]
+2026-12-13 10:52:02,793 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02933112, Name=cabinet]
+2026-12-13 10:52:02,794 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02958343, Name=car]
+2026-12-13 10:52:02,794 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03001627, Name=chair]
+2026-12-13 10:52:02,794 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03636649, Name=lamp]
+2026-12-13 10:52:02,794 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04256520, Name=sofa]
+2026-12-13 10:52:02,795 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04379243, Name=table]
+2026-12-13 10:52:02,795 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04530566, Name=watercraft]
+2026-12-13 10:52:02,795 - PCNDATASET - INFO - Complete collecting files of the dataset. Total files: 1200
+2026-12-13 10:52:02,796 - MODEL - INFO - Transformer with config {'NAME': 'AdaPoinTr', 'num_query': 512, 'num_points': 16384, 'center_num': [512, 256], 'global_feature_dim': 1024, 'encoder_type': 'graph', 'decoder_type': 'fc', 'encoder_config': {'embed_dim': 384, 'depth': 6, 'num_heads': 6, 'k': 8, 'n_group': 2, 'mlp_ratio': 2.0, 'block_style_list': ['attn-graph', 'attn', 'attn', 'attn', 'attn', 'attn'], 'combine_style': 'concat'}, 'decoder_config': {'embed_dim': 384, 'depth': 8, 'num_heads': 6, 'k': 8, 'n_group': 2, 'mlp_ratio': 2.0, 'self_attn_block_style_list': ['attn-graph', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn'], 'self_attn_combine_style': 'concat', 'cross_attn_block_style_list': ['attn-graph', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn', 'attn'], 'cross_attn_combine_style': 'concat'}}
+using group version 2
+2026-12-13 10:52:05,829 - AdaPoinTr - INFO - Testing checkpoint /root/shared-nvme/repo/PoinTr/experiments/AdaPoinTr/PCN_models/adapointr_pcn_4gpu/ckpt-best.pth (epoch 310)
+2026-12-13 10:52:05,829 - AdaPoinTr - INFO - Loading weights from /root/shared-nvme/repo/PoinTr/experiments/AdaPoinTr/PCN_models/adapointr_pcn_4gpu/ckpt-best.pth...
+2026-12-13 10:52:05,969 - AdaPoinTr - INFO - ckpts @ 310 epoch( performance = {'F-Score': 0.8444855159521103, 'CDL1': 6.609655522108079, 'CDL2': 0.22073902451433244, 'EMDistance': 0.0})
+2026-12-13 10:54:02,232 - AdaPoinTr - INFO - Test[200/1200] Taxonomy = 02933112 Sample = 1fe25f0be8d71d6ce2e1a0e8b25f573f Losses = ['14.7413', '0.7050', '7.4345', '0.2151'] Metrics = ['0.7999', '7.4345', '0.2151', '18.6416']
+2026-12-13 10:56:15,792 - AdaPoinTr - INFO - Test[400/1200] Taxonomy = 02958343 Sample = a015b428cf628af3522dcdfaad316d22 Losses = ['14.7392', '0.6946', '6.0459', '0.0967'] Metrics = ['0.8933', '6.0459', '0.0967', '20.8280']
+2026-12-13 10:58:09,661 - AdaPoinTr - INFO - Test[600/1200] Taxonomy = 03001627 Sample = faef9e4cff5fa61987be36ce60737655 Losses = ['11.3174', '0.4001', '4.4275', '0.0548'] Metrics = ['0.9662', '4.4275', '0.0548', '16.7113']
+2026-12-13 11:00:21,789 - AdaPoinTr - INFO - Test[800/1200] Taxonomy = 04256520 Sample = 4c92e530e76f4ee3febad4f49b26ec52 Losses = ['18.9322', '1.1241', '8.5454', '0.2036'] Metrics = ['0.7004', '8.5454', '0.2036', '36.4166']
+2026-12-13 11:02:15,413 - AdaPoinTr - INFO - Test[1000/1200] Taxonomy = 04379243 Sample = 79d0985603f7ff3be6c5cd45aa112726 Losses = ['12.2232', '0.4538', '5.1468', '0.0691'] Metrics = ['0.9237', '5.1468', '0.0691', '9.8972']
+2026-12-13 11:04:09,875 - AdaPoinTr - INFO - Test[1200/1200] Taxonomy = 04530566 Sample = 294644520ccc2ce27795dd28016933fc Losses = ['7.2087', '0.1592', '3.6173', '0.0453'] Metrics = ['0.9590', '3.6173', '0.0453', '12.2990']
+2026-12-13 11:04:10,061 - AdaPoinTr - INFO - [TEST] Metrics = ['0.8442', '6.5184', '0.1906', '24.1098']
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - ============================ TEST RESULTS ============================
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - Taxonomy	#Sample	F-Score	CDL1	CDL2	EMDistance	#ModelName	
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - 02691156	150	0.963 	3.589 	0.057 	13.954 	airplane	
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - 02933112	150	0.733 	8.881 	0.319 	33.099 	cabinet	
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - 02958343	150	0.795 	7.414 	0.181 	30.254 	car	
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - 03001627	150	0.840 	6.844 	0.201 	22.257 	chair	
+2026-12-13 11:04:10,131 - AdaPoinTr - INFO - 03636649	150	0.901 	5.329 	0.180 	20.386 	lamp	
+2026-12-13 11:04:10,132 - AdaPoinTr - INFO - 04256520	150	0.757 	8.362 	0.295 	32.640 	sofa	
+2026-12-13 11:04:10,132 - AdaPoinTr - INFO - 04379243	150	0.897 	5.981 	0.159 	17.973 	table	
+2026-12-13 11:04:10,132 - AdaPoinTr - INFO - 04530566	150	0.867 	5.746 	0.132 	22.315 	watercraft	
+2026-12-13 11:04:10,132 - AdaPoinTr - INFO - Overall 		0.844 	6.518 	0.191 	24.110 	
