@@ -28,8 +28,10 @@ AdaPoinTr 六项总体均值均最优，其次是 PoinTr。新增 PCN 无 BN 组
 
 ## 实验差异
 
-- `PCN` 指原先 epoch 150 的历史基线，保留用于比较。BN 对照以本次新增的 `PCN_no_bn` 和 `PCN_bn` 为准，两组保存的配置均为 batch 16、150 epoch，除 `model.use_bn` 外训练配置相同。当前各只有一次训练，结论仅针对这两次结果。
-- 原有 `FoldingNet` 与 `OriginalFoldingNet` 是不同实现。后者保存的配置使用 KNN/局部协方差图编码器、512维特征、`k=16`、`cd_l1_max` 损失、batch 96、300 epoch；两者的分数差异不能单独归因于编码器。
+新增三组（`PCN_no_bn`、`PCN_bn`、`OriginalFoldingNet`）对应代码提交 `c76dcbc`。训练设备和过程说明来自远程提交 `5778445` 的实验记录。
+
+- `PCN` 指原先 epoch 150 的历史基线，保留用于比较。BN 对照以本次新增的 `PCN_no_bn` 和 `PCN_bn` 为准，两组保存的配置均为 batch 16、150 epoch，除 `model.use_bn` 外训练配置相同；无 BN 组从第一个 checkpoint 恢复训练。当前各只有一次训练，结论仅针对这两次结果。
+- 原有 `FoldingNet` 与 `OriginalFoldingNet` 是不同实现。后者保存的配置使用 KNN/局部协方差图编码器、512维特征、`k=16`、`cd_l1_max` 损失、batch 96、300 epoch；全局 batch size 经显存短测由仓库默认的16调整为96，Adam 学习率保持 `1e-4`。两者的分数差异不能单独归因于编码器。
 - AdaPoinTr 完成600 epoch训练（4张GPU、batch 16），按验证CD-L1选出epoch 310；采用仓库官方配置，与论文附录batch 48 / 300 epoch不同。其训练配置、训练日志和验证历史未随原结果归档。
 
 ## 分类 CD-L1 ×1000
@@ -78,7 +80,15 @@ AdaPoinTr 六项总体均值均最优，其次是 PoinTr。新增 PCN 无 BN 组
 
 本目录不归档NPZ点云和checkpoint。测试CSV中的 `pointcloud_path`、`checkpoint_path` 相对于原实验的 `artifacts/`，用于追溯本地点云和权重；图片路径相对于本归档对应的 `artifacts/`。新增三组同时保存测试配置和模型元数据。
 
-已有四组的训练曲线仍保留在各自 `curves/` 中。历史验证CD曲线未过滤零点；原PCN、FoldingNet、PoinTr的 `full.log` 中CD为修正前历史值，当前分数以CSV为准。
+七组的训练曲线均保留在各自 `curves/` 中。原有四组的历史验证CD曲线未过滤零点；原PCN、FoldingNet、PoinTr的 `full.log` 中CD为修正前历史值，当前分数以测试CSV为准。
+
+从提交 `5778445` 补入以下三组的训练记录、验证汇总和曲线。epoch从0开始，训练记录与验证汇总各有对应轮数的记录；验证CD-L1最低的epoch分别为150、150和297，与已归档测试使用的checkpoint一致。
+
+| 模型 | 训练GPU | epoch范围 | 记录数（每份CSV） | 训练记录 | 验证汇总 | 曲线 |
+| --- | --- | --- | ---: | --- | --- | --- |
+| PCN_no_bn | 1张 RTX 3090 | 0～150 | 151 | [training_history.csv](pcn_no_bn/training_history.csv) | [validation_summary.csv](pcn_no_bn/validation_summary.csv) | [curves/](pcn_no_bn/curves/) |
+| PCN_bn | 1张 RTX 3090 | 0～150 | 151 | [training_history.csv](pcn_bn/training_history.csv) | [validation_summary.csv](pcn_bn/validation_summary.csv) | [curves/](pcn_bn/curves/) |
+| OriginalFoldingNet | 2张 RTX 3090 | 0～300 | 301 | [training_history.csv](original_foldingnet/training_history.csv) | [validation_summary.csv](original_foldingnet/validation_summary.csv) | [curves/](original_foldingnet/curves/) |
 
 新增三组的本地原实验目录（相对于仓库根目录）：
 
