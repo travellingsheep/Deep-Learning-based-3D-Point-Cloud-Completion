@@ -39,4 +39,12 @@ CD-L1结果位于本目录根级，其他指标位于 `selections/<指标>/`。�
 python PoinTr/tools/compare_model_samples.py --metrics CDL1 CDL2 FScore Precision Recall EMD --top-k 5
 ```
 
-脚本读取 `results/` 中七组归档CSV并更新本目录，不需要加载NPZ或checkpoint。可选的 `--infer` 需要七组完整本地实验点云、模型配置和checkpoint；当前缺少AdaPoinTr完整实验，因此本次未运行该模式。该模式的预测NPZ写入 `PoinTr/experiments/model_comparison/all_models/predictions/`，图片和评分记录写入本目录。
+补齐七模型原测试NPZ后，使用同次测试的预测点云与已有评分绘制对比图：
+
+```text
+python PoinTr/tools/compare_model_samples.py --metrics CDL1 CDL2 FScore Precision Recall EMD --top-k 5 --render-only
+```
+
+`--render-only` 会核对同一案例的输入、GT、采样索引和有效点掩码在七模型之间完全一致，再生成 `images/<指标>/` 下的图片，并回填 `selected_cases.csv` 的图片路径。它不重新推理或重算评分；图片使用归档CSV中的六项指标。当前缺少AdaPoinTr的 `artifacts/test/epoch_310/samples/`，完整七模型图片尚未生成。
+
+默认只筛选时，脚本读取 `results/` 中七组归档CSV并更新本目录，不需要加载NPZ或checkpoint。可选的 `--infer` 需要七组完整本地实验点云、模型配置和checkpoint；当前缺少AdaPoinTr完整实验，因此本次未运行该模式。该模式的预测NPZ写入 `PoinTr/experiments/model_comparison/all_models/predictions/`，图片和评分记录写入本目录。

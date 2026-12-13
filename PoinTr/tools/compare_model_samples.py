@@ -223,7 +223,26 @@ def run_inference(cases, scores, metric_name, output_dir):
     return rows
 
 
-def render_comparisons(cases, metrics, metric_name):
+def render_archived_comparisons(cases, scores, metric_name, output_dir):
+    load_shared_inputs(cases)
+    rows = []
+    for case in cases:
+        for model_name in MODELS:
+            source = scores[model_name][sample_key(case)]
+            rows.append({**{key: case[key] for key in ('taxonomy_id', 'model_id', 'view_id')},
+                         'model': model_name,
+                         **{metric: float(source[metric]) for metric in METRICS},
+                         'prediction_path': case[f'{model_name.lower()}_pointcloud_path']})
+    render_comparisons(cases, rows, metric_name, archived=True)
+    provenance = {'source': 'archived_test_predictions', 'selected_cases': len(cases),
+                  'shared_input_and_gt_verified': True,
+                  'models': {model: {'score_csv': pointr_relative(folder / 'sample_metrics.csv'),
+                                     'artifacts_dir': pointr_relative(ARTIFACT_DIRS[model])}
+                             for model, folder in EVAL_DIRS.items()}}
+    (output_dir / 'render_run.json').write_text(json.dumps(provenance, indent=2), encoding='utf-8')
+
+
+def render_comparisons(cases, metrics, metric_name, archived=False):
     raw_metric, higher_is_better = SELECTION_METRICS[metric_name]
     _, scale = METRICS[raw_metric]
     image_dir = OUTPUT_DIR / 'images' / metric_name
@@ -233,7 +252,8 @@ def render_comparisons(cases, metrics, metric_name):
         for model_name in MODELS:
             row = next(row for row in metrics if row['model'] == model_name
                        and sample_key(row) == sample_key(case))
-            with np.load(PREDICTION_DIR / row['prediction_path'], allow_pickle=False) as sample:
+            prediction_root = PROJECT_ROOT if archived else PREDICTION_DIR
+            with np.load(prediction_root / row['prediction_path'], allow_pickle=False) as sample:
                 title = (f"{model_name} | {metric_name}: {row[raw_metric] * scale:.4f}\n"
                          f"CDL1 {row['cd_l1_raw'] * 1000:.3f} | CDL2 {row['cd_l2_raw'] * 1000:.3f}"
                          f" | EMD {row['emd_raw'] * 1000:.3f}\n"
@@ -251,11 +271,14 @@ def render_comparisons(cases, metrics, metric_name):
                        alpha=0.8, linewidths=0, depthshade=False)
             ax.set_title(title, fontsize=8)
         direction = 'maximum' if higher_is_better else 'minimum'
-        rerun_winner = next(row['rerun_winner'] for row in metrics if sample_key(row) == sample_key(case))
         fig.suptitle(f"Historical {metric_name} {direction}: {case['winner']} #{case['winner_rank']} | "
                      f"{case['category_name']} / {case['model_id']} | view {case['view_id']}", fontsize=10)
-        fig.text(0.5, 0.015, f'Rerun {metric_name} best: {rerun_winner} | Distances x1000; F/P/R at 0.01',
-                 ha='center', fontsize=9)
+        if archived:
+            footer = 'Archived test predictions and scores; no new inference'
+        else:
+            rerun_winner = next(row['rerun_winner'] for row in metrics if sample_key(row) == sample_key(case))
+            footer = f'Rerun {metric_name} best: {rerun_winner}'
+        fig.text(0.5, 0.015, f'{footer} | Distances x1000; F/P/R at 0.01', ha='center', fontsize=9)
         fig.tight_layout(rect=(0, 0.05, 1, 0.89))
         case['comparison_image_path'] = (
             f"images/{metric_name}/{case['winner'].lower()}_"
@@ -266,8 +289,11 @@ def render_comparisons(cases, metrics, metric_name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--infer', action='store_true',
-                        help='Run all seven checkpoints on the selected cases; requires local artifacts')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--infer', action='store_true',
+                      help='Run all seven checkpoints on the selected cases; requires local artifacts')
+    mode.add_argument('--render-only', action='store_true',
+                      help='Render archived test predictions with their existing scores; requires local NPZs')
     parser.add_argument('--top-k', type=int, default=5, help='Cases per winner group (default: 5)')
     parser.add_argument('--metrics', nargs='+', choices=SELECTION_METRICS, default=['CDL1'],
                         help='Selection metrics (default: CDL1)')
@@ -282,6 +308,9 @@ def main():
         if args.infer:
             metrics = run_inference(cases, scores, metric_name, output_dir)
             render_comparisons(cases, metrics, metric_name)
+        elif args.render_only:
+            render_archived_comparisons(cases, scores, metric_name, output_dir)
+        if args.infer or args.render_only:
             write_csv(output_dir / 'selected_cases.csv', cases)
     print(f'Results: {OUTPUT_DIR}', flush=True)
 
