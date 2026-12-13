@@ -2,7 +2,7 @@
 
 整理日期：2026-12-13。表中数据来自本目录七次实际测试的 CSV，覆盖 PCN、PCN 无 BN、PCN 有 BN、原有 FoldingNet、OriginalFoldingNet、PoinTr 和 AdaPoinTr。
 
-七模型六指标优势案例筛选见 [all_models](model_comparison/all_models/README.md)；此前三模型的80张推理对比图与记录保留在 [model_comparison](model_comparison/README.md)。
+七模型六指标优势案例、157张对比图和筛选记录见 [all_models](model_comparison/all_models/README.md)；此前三模型的80张推理对比图与记录保留在 [model_comparison](model_comparison/README.md)。
 
 ## 共同评估口径
 
@@ -96,7 +96,7 @@ AdaPoinTr 六项总体均值均最优，其次是 PoinTr。新增 PCN 无 BN 组
 - `PCN_no_bn`：`../pcn_no_bn_c76dcbc_20261210_235000/pcn_no_bn_c76dcbc_20261210_235000/test_formal/`。
 - `PCN_bn`：`../pcn_bn_c76dcbc_20261210_235000/pcn_bn_c76dcbc_20261210_235000/test_formal/`。
 
-原PCN、FoldingNet、PoinTr实验位于 `PoinTr/experiments/` 下相应目录。AdaPoinTr当前仅有 `results/adapointr/` 的归档，未在本地发现完整实验点云及checkpoint。
+原PCN、FoldingNet、PoinTr实验位于 `PoinTr/experiments/` 下相应目录。AdaPoinTr已补齐epoch 310的1,200份测试NPZ，放在 `PoinTr/experiments/AdaPoinTr/PCN_models/test_adapointr_pcn_4gpu/artifacts/test/epoch_310/samples/`；移动前后SHA-256逐文件一致。checkpoint和模型配置仍未补入，直接读取已有预测绘图不需要这些文件。
 
 ## 可视化与复核
 

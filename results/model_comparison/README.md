@@ -1,6 +1,6 @@
 # 六指标筛选与三模型推理对比
 
-七模型的最新六指标筛选结果见 [all_models](all_models/README.md)。本页及现有80张图片保留原三模型比较范围。
+七模型的最新六指标筛选结果与157张对比图见 [all_models](all_models/README.md)。本页及现有80张图片保留原三模型比较范围。
 
 生成日期：2026-12-11。六个指标均按 `taxonomy_id + model_id + view_id` 对齐同一批原测试评分，共1,200个样本，8类各150个，视角均为 `00`。筛选依据是历史评分；图片展示重新推理的预测。这里的“最低/最高”仅指选定指标，不表示所有方面都最好。
 
@@ -80,4 +80,4 @@ CD-L2、F-score、Precision、Recall 的全部50组案例保持原来的最优�
 python tools/compare_model_samples.py --metrics CDL1 CDL2 FScore Precision Recall EMD --top-k 5
 ```
 
-脚本现已扩展为七模型，以上命令只更新 `results/model_comparison/all_models/` 的筛选CSV，不改写本页对应的历史三模型记录。单独重跑某指标时只保留对应名称；`--top-k` 调整每组数量。可选的 `--infer` 需要七模型的完整本地实验，当前缺少AdaPoinTr点云及checkpoint，尚未运行该模式。
+脚本现已扩展为七模型，以上命令只更新 `results/model_comparison/all_models/` 的筛选CSV，不改写本页对应的历史三模型记录。加上 `--render-only` 可从已补齐的七模型测试点云绘图；单独重跑某指标时只保留对应名称，`--top-k` 调整每组数量。可选的 `--infer` 仍需要AdaPoinTr尚未补入的checkpoint和模型配置，本次未运行该模式。

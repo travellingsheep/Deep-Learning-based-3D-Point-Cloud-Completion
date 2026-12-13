@@ -1,0 +1,35 @@
+{
+  "source": "archived_test_predictions",
+  "selected_cases": 25,
+  "shared_input_and_gt_verified": true,
+  "models": {
+    "PCN": {
+      "score_csv": "../results/pcn/test_pcn_vis/artifacts/test/epoch_150/sample_metrics.csv",
+      "artifacts_dir": "experiments/PCN/visualization/test_pcn_vis/artifacts"
+    },
+    "PCN_no_bn": {
+      "score_csv": "../results/pcn_no_bn/test_formal/artifacts/test/epoch_150/sample_metrics.csv",
+      "artifacts_dir": "../../pcn_no_bn_c76dcbc_20261210_235000/pcn_no_bn_c76dcbc_20261210_235000/test_formal/artifacts"
+    },
+    "PCN_bn": {
+      "score_csv": "../results/pcn_bn/test_formal/artifacts/test/epoch_150/sample_metrics.csv",
+      "artifacts_dir": "../../pcn_bn_c76dcbc_20261210_235000/pcn_bn_c76dcbc_20261210_235000/test_formal/artifacts"
+    },
+    "FoldingNet": {
+      "score_csv": "../results/foldingnet/test_foldingnet_best_vis/artifacts/test/epoch_146/sample_metrics.csv",
+      "artifacts_dir": "experiments/FoldingNet/PCN_models/test_foldingnet_best_vis/artifacts"
+    },
+    "OriginalFoldingNet": {
+      "score_csv": "../results/original_foldingnet/test_formal/artifacts/test/epoch_297/sample_metrics.csv",
+      "artifacts_dir": "../../original_foldingnet_c76dcbc_20261210_235000/original_foldingnet_c76dcbc_20261210_235000/test_formal/artifacts"
+    },
+    "PoinTr": {
+      "score_csv": "../results/pointr/test_pointr_best_vis/artifacts/test/epoch_298/sample_metrics.csv",
+      "artifacts_dir": "experiments/PoinTr/PCN_models/test_pointr_best_vis/artifacts"
+    },
+    "AdaPoinTr": {
+      "score_csv": "../results/adapointr/test_adapointr_pcn_4gpu/artifacts/test/epoch_310/sample_metrics.csv",
+      "artifacts_dir": "experiments/AdaPoinTr/PCN_models/test_adapointr_pcn_4gpu/artifacts"
+    }
+  }
+}
