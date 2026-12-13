@@ -83,3 +83,29 @@ AdaPoinTr 结果为一次完整的 600 epoch 训练（4 张 GPU，`total_bs` 16�
 - 四个模型各有最好、最差各 5 个案例；排名、案例 CD 与逐样本 CSV 一致，全部图片引用可用。
 - 四个模型的 `(taxonomy_id, model_id, view_id)` 集合完全相同，AdaPoinTr 与 PoinTr 的逐样本 `input_count` 也完全相同，因此可以做逐样本配对比较。
 - `results-backup` 中的文件保持原样；其中的 F-score、Precision、Recall、EMD 与当前结果逐单元格一致。
+
+## PCN BatchNorm 对照与 OriginalFoldingNet
+
+三组实验使用提交 c76dcbc 训练，按验证集 CD-L1 选取权重，在 PCN 测试集的同一批 1,200 个样本上评估。距离指标按 ×1000 展示，CSV 保存原始值。
+
+| 实验 | checkpoint epoch | 样本数 | CD-L1 ×1000 ↓ | CD-L2 ×1000 ↓ | F-score@0.01 ↑ | Precision ↑ | Recall ↑ | EMD ×1000 ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PCN（启用 BN） | 150 | 1200 | 10.5769 | 0.4812 | 0.6471 | 0.6194 | 0.6936 | 29.2008 |
+| PCN（关闭 BN） | 150 | 1200 | 9.6996 | 0.3975 | 0.6868 | 0.6955 | 0.6936 | 30.7560 |
+| OriginalFoldingNet | 297 | 1200 | 13.0543 | 0.7227 | 0.4841 | 0.6333 | 0.4204 | 50.8430 |
+
+| 实验 | GPU | 全局 batch size | 实际训练轮数 |
+| --- | --- | ---: | ---: |
+| PCN（启用 BN） | 1 张 RTX 3090 | 16 | 151 |
+| PCN（关闭 BN） | 1 张 RTX 3090 | 16 | 151 |
+| OriginalFoldingNet | 2 张 RTX 3090 | 96 | 301 |
+
+两组 PCN 使用相同的全局 batch size，关闭 BN 的实验从第一个 checkpoint 恢复训练。OriginalFoldingNet 使用两张 GPU，全局 batch size 经显存短测由仓库默认的 16 调整为 96，Adam 学习率保持 1e-4。
+
+| 实验 | 训练记录 | 验证汇总 | 曲线 | 逐样本指标 | 测试汇总 | 案例 | 图片 | 日志 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PCN（启用 BN） | [训练 CSV](pcn_bn/training_history.csv) | [验证 CSV](pcn_bn/validation_summary.csv) | [训练曲线](pcn_bn/curves/) | [逐样本 CSV](pcn_bn/test_formal/artifacts/test/epoch_150/sample_metrics.csv) | [汇总 CSV](pcn_bn/test_formal/artifacts/test/epoch_150/metric_summary.csv) | [案例清单](pcn_bn/test_formal/artifacts/test/epoch_150/cases.csv) | [案例图片](pcn_bn/test_formal/artifacts/test/epoch_150/images/) | [测试日志](pcn_bn/test_formal/full.log) |
+| PCN（关闭 BN） | [训练 CSV](pcn_no_bn/training_history.csv) | [验证 CSV](pcn_no_bn/validation_summary.csv) | [训练曲线](pcn_no_bn/curves/) | [逐样本 CSV](pcn_no_bn/test_formal/artifacts/test/epoch_150/sample_metrics.csv) | [汇总 CSV](pcn_no_bn/test_formal/artifacts/test/epoch_150/metric_summary.csv) | [案例清单](pcn_no_bn/test_formal/artifacts/test/epoch_150/cases.csv) | [案例图片](pcn_no_bn/test_formal/artifacts/test/epoch_150/images/) | [测试日志](pcn_no_bn/test_formal/full.log) |
+| OriginalFoldingNet | [训练 CSV](original_foldingnet/training_history.csv) | [验证 CSV](original_foldingnet/validation_summary.csv) | [训练曲线](original_foldingnet/curves/) | [逐样本 CSV](original_foldingnet/test_formal/artifacts/test/epoch_297/sample_metrics.csv) | [汇总 CSV](original_foldingnet/test_formal/artifacts/test/epoch_297/metric_summary.csv) | [案例清单](original_foldingnet/test_formal/artifacts/test/epoch_297/cases.csv) | [案例图片](original_foldingnet/test_formal/artifacts/test/epoch_297/images/) | [测试日志](original_foldingnet/test_formal/full.log) |
+
+每组案例按测试 CD-L1 选取最低与最高各 5 个，图片基于当次测试保存的点云生成。案例与逐样本 CSV 中的图像路径相对于测试归档的 artifacts 目录，权重和原始点云路径对应完整实验备份。

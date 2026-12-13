@@ -1,0 +1,113 @@
+2026-12-12 08:08:20,713 - PCN_no_bn - INFO - Copy the Config file from experiments/queues/formal_gpu_c76dcbc_20261210_235000/PCN_no_bn.yaml to ./experiments/PCN_no_bn/formal_gpu_c76dcbc_20261210_235000/test_formal/config.yaml
+2026-12-12 08:08:20,810 - PCN_no_bn - INFO - args.config : experiments/queues/formal_gpu_c76dcbc_20261210_235000/PCN_no_bn.yaml
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.launcher : none
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.local_rank : 0
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.num_workers : 4
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.seed : 0
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.deterministic : False
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.sync_bn : False
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.exp_name : test_formal
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.start_ckpts : None
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.ckpts : experiments/PCN_no_bn/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.val_freq : 1
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.save_freq : 1
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.save_val_pc : False
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.resume : False
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.test : True
+2026-12-12 08:08:20,811 - PCN_no_bn - INFO - args.mode : None
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - args.experiment_path : ./experiments/PCN_no_bn/formal_gpu_c76dcbc_20261210_235000/test_formal
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - args.tfboard_path : ./experiments/PCN_no_bn/formal_gpu_c76dcbc_20261210_235000/TFBoard/test_formal
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - args.log_name : PCN_no_bn
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - args.use_gpu : True
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - args.distributed : False
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.optimizer = edict()
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.optimizer.type : Adam
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.optimizer.kwargs = edict()
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.optimizer.kwargs.lr : 0.0001
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.optimizer.kwargs.weight_decay : 0
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.scheduler = edict()
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.scheduler.type : StepLR
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.scheduler.kwargs = edict()
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.scheduler.kwargs.step_size : 50
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.scheduler.kwargs.gamma : 0.5
+2026-12-12 08:08:20,812 - PCN_no_bn - INFO - config.dataset = edict()
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train = edict()
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_ = edict()
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.NAME : PCN
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.N_POINTS : 16384
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.N_RENDERINGS : 8
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.PARTIAL_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.COMPLETE_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train._base_.CARS : False
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train.others = edict()
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train.others.subset : train
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.train.others.bs : 16
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.val = edict()
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.val._base_ = edict()
+2026-12-12 08:08:20,813 - PCN_no_bn - INFO - config.dataset.val._base_.NAME : PCN
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val._base_.N_POINTS : 16384
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val._base_.N_RENDERINGS : 8
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val._base_.PARTIAL_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val._base_.COMPLETE_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val._base_.CARS : False
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val.others = edict()
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val.others.subset : val
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.val.others.seed : 0
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test = edict()
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_ = edict()
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_.NAME : PCN
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_.N_POINTS : 16384
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_.N_RENDERINGS : 8
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_.PARTIAL_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-12 08:08:20,814 - PCN_no_bn - INFO - config.dataset.test._base_.COMPLETE_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.dataset.test._base_.CARS : False
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.dataset.test.others = edict()
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.dataset.test.others.subset : test
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.dataset.test.others.seed : 0
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.model = edict()
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.model.NAME : PCN
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.model.num_pred : 16384
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.model.encoder_channel : 1024
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.model.use_bn : False
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.total_bs : 16
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.step_per_update : 1
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.max_epoch : 150
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - config.consider_metric : CDL1
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - Distributed training: False
+2026-12-12 08:08:20,815 - PCN_no_bn - INFO - Set random seed to 0, deterministic: False
+2026-12-12 08:08:20,817 - PCN_no_bn - INFO - Tester start ... 
+2026-12-12 08:08:20,824 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02691156, Name=airplane]
+2026-12-12 08:08:20,825 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02933112, Name=cabinet]
+2026-12-12 08:08:20,826 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02958343, Name=car]
+2026-12-12 08:08:20,827 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03001627, Name=chair]
+2026-12-12 08:08:20,827 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03636649, Name=lamp]
+2026-12-12 08:08:20,827 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04256520, Name=sofa]
+2026-12-12 08:08:20,828 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04379243, Name=table]
+2026-12-12 08:08:20,828 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04530566, Name=watercraft]
+2026-12-12 08:08:20,828 - PCNDATASET - INFO - Complete collecting files of the dataset. Total files: 1200
+2026-12-12 08:08:21,015 - PCN_no_bn - INFO - Testing checkpoint experiments/PCN_no_bn/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth (epoch 150)
+2026-12-12 08:08:21,015 - PCN_no_bn - INFO - Loading weights from experiments/PCN_no_bn/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth...
+/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/tools/builder.py:143: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state_dict = torch.load(ckpt_path, map_location='cpu')
+2026-12-12 08:08:21,064 - PCN_no_bn - INFO - ckpts @ 150 epoch( performance = {'F-Score': 0.6919077079302666, 'CDL1': 9.657207583077252, 'CDL2': 0.4310745373163627, 'EMDistance': 0.0})
+2026-12-12 08:10:16,210 - PCN_no_bn - INFO - Test[200/1200] Taxonomy = 02933112 Sample = 1fe25f0be8d71d6ce2e1a0e8b25f573f Losses = ['13.6915', '0.5980', '8.2669', '0.2762'] Metrics = ['0.7899', '8.2669', '0.2762', '26.2797']
+2026-12-12 08:12:10,363 - PCN_no_bn - INFO - Test[400/1200] Taxonomy = 02958343 Sample = a015b428cf628af3522dcdfaad316d22 Losses = ['12.7817', '0.4677', '8.2924', '0.2277'] Metrics = ['0.7619', '8.2924', '0.2277', '18.1991']
+2026-12-12 08:14:22,012 - PCN_no_bn - INFO - Test[600/1200] Taxonomy = 03001627 Sample = faef9e4cff5fa61987be36ce60737655 Losses = ['15.7158', '0.6638', '9.9296', '0.3259'] Metrics = ['0.6459', '9.9296', '0.3259', '22.9050']
+2026-12-12 08:17:30,400 - PCN_no_bn - INFO - Test[800/1200] Taxonomy = 04256520 Sample = 4c92e530e76f4ee3febad4f49b26ec52 Losses = ['17.3045', '0.8205', '11.1853', '0.3520'] Metrics = ['0.5206', '11.1853', '0.3520', '49.8912']
+2026-12-12 08:19:39,831 - PCN_no_bn - INFO - Test[1000/1200] Taxonomy = 04379243 Sample = 79d0985603f7ff3be6c5cd45aa112726 Losses = ['11.3773', '0.3633', '6.9214', '0.1582'] Metrics = ['0.8439', '6.9214', '0.1582', '19.8954']
+2026-12-12 08:21:44,277 - PCN_no_bn - INFO - Test[1200/1200] Taxonomy = 04530566 Sample = 294644520ccc2ce27795dd28016933fc Losses = ['7.6087', '0.1787', '4.9467', '0.0781'] Metrics = ['0.9164', '4.9467', '0.0781', '15.1929']
+2026-12-12 08:21:44,307 - PCN_no_bn - INFO - [TEST] Metrics = ['0.6868', '9.6996', '0.3975', '30.7560']
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - ============================ TEST RESULTS ============================
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - Taxonomy	#Sample	F-Score	CDL1	CDL2	EMDistance	#ModelName	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 02691156	150	0.875 	5.778 	0.157 	17.711 	airplane	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 02933112	150	0.641 	10.608 	0.418 	34.992 	cabinet	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 02958343	150	0.703 	9.011 	0.262 	25.860 	car	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 03001627	150	0.602 	11.364 	0.506 	35.426 	chair	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 03636649	150	0.642 	10.916 	0.538 	36.760 	lamp	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 04256520	150	0.566 	11.927 	0.593 	38.438 	sofa	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 04379243	150	0.755 	8.813 	0.363 	29.570 	table	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - 04530566	150	0.711 	9.181 	0.344 	27.289 	watercraft	
+2026-12-12 08:21:44,328 - PCN_no_bn - INFO - Overall 		0.687 	9.700 	0.398 	30.756 	
