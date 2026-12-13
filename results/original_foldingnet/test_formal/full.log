@@ -1,0 +1,120 @@
+2026-12-13 01:38:23,458 - OriginalFoldingNet - INFO - Copy the Config file from experiments/queues/formal_gpu_c76dcbc_20261210_235000/OriginalFoldingNet.yaml to ./experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/test_formal/config.yaml
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.config : experiments/queues/formal_gpu_c76dcbc_20261210_235000/OriginalFoldingNet.yaml
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.launcher : none
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.local_rank : 0
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.num_workers : 4
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.seed : 0
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.deterministic : False
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.sync_bn : False
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.exp_name : test_formal
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.start_ckpts : None
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.ckpts : experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.val_freq : 1
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.save_freq : 1
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.save_val_pc : False
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.resume : False
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.test : True
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.mode : None
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.experiment_path : ./experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/test_formal
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.tfboard_path : ./experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/TFBoard/test_formal
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.log_name : OriginalFoldingNet
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.use_gpu : True
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - args.distributed : False
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - config.optimizer = edict()
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - config.optimizer.type : Adam
+2026-12-13 01:38:23,603 - OriginalFoldingNet - INFO - config.optimizer.kwargs = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.optimizer.kwargs.lr : 0.0001
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.optimizer.kwargs.betas : [0.9, 0.999]
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.optimizer.kwargs.weight_decay : 1e-06
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.scheduler = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.scheduler.type : StepLR
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.scheduler.kwargs = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.scheduler.kwargs.step_size : 1000
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.scheduler.kwargs.gamma : 1.0
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_ = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.NAME : PCN
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.N_POINTS : 16384
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.N_RENDERINGS : 8
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.PARTIAL_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.COMPLETE_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train._base_.CARS : False
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train.others = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train.others.subset : train
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.train.others.bs : 96
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val._base_ = edict()
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val._base_.NAME : PCN
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val._base_.N_POINTS : 16384
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val._base_.N_RENDERINGS : 8
+2026-12-13 01:38:23,604 - OriginalFoldingNet - INFO - config.dataset.val._base_.PARTIAL_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.val._base_.COMPLETE_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.val._base_.CARS : False
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.val.others = edict()
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.val.others.subset : val
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.val.others.seed : 0
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test = edict()
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_ = edict()
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.NAME : PCN
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.CATEGORY_FILE_PATH : data/PCN/PCN.json
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.N_POINTS : 16384
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.N_RENDERINGS : 8
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.PARTIAL_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.COMPLETE_POINTS_PATH : /home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test._base_.CARS : False
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test.others = edict()
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test.others.subset : test
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.dataset.test.others.seed : 0
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.model = edict()
+2026-12-13 01:38:23,605 - OriginalFoldingNet - INFO - config.model.NAME : OriginalFoldingNet
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.num_pred : 16384
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.encoder_channel : 512
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.k : 16
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.grid_range : 0.3
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.symmetric_graph : True
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.include_self_in_pool : False
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.mask_zero_points : False
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.loss_type : cd_l1_max
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.model.loss_eps : 1e-06
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.total_bs : 96
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.step_per_update : 1
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.max_epoch : 300
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - config.consider_metric : CDL1
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - Distributed training: False
+2026-12-13 01:38:23,606 - OriginalFoldingNet - INFO - Set random seed to 0, deterministic: False
+2026-12-13 01:38:23,609 - OriginalFoldingNet - INFO - Tester start ... 
+2026-12-13 01:38:23,618 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02691156, Name=airplane]
+2026-12-13 01:38:23,620 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02933112, Name=cabinet]
+2026-12-13 01:38:23,620 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=02958343, Name=car]
+2026-12-13 01:38:23,620 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03001627, Name=chair]
+2026-12-13 01:38:23,620 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=03636649, Name=lamp]
+2026-12-13 01:38:23,621 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04256520, Name=sofa]
+2026-12-13 01:38:23,621 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04379243, Name=table]
+2026-12-13 01:38:23,621 - PCNDATASET - INFO - Collecting files of Taxonomy [ID=04530566, Name=watercraft]
+2026-12-13 01:38:23,621 - PCNDATASET - INFO - Complete collecting files of the dataset. Total files: 1200
+2026-12-13 01:38:23,707 - OriginalFoldingNet - INFO - Testing checkpoint experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth (epoch 297)
+2026-12-13 01:38:23,707 - OriginalFoldingNet - INFO - Loading weights from experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth...
+/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/tools/builder.py:143: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state_dict = torch.load(ckpt_path, map_location='cpu')
+2026-12-13 01:38:23,726 - OriginalFoldingNet - INFO - ckpts @ 297 epoch( performance = {'F-Score': 0.5097055783909239, 'CDL1': 12.589582626824267, 'CDL2': 0.7212510793033289, 'EMDistance': 0.0})
+2026-12-13 01:42:52,814 - OriginalFoldingNet - INFO - Test[200/1200] Taxonomy = 02933112 Sample = 1fe25f0be8d71d6ce2e1a0e8b25f573f Losses = ['960.1567', '2324.6920', '13.6960', '0.5064'] Metrics = ['0.3626', '13.6960', '0.5064', '43.1042']
+2026-12-13 01:47:28,120 - OriginalFoldingNet - INFO - Test[400/1200] Taxonomy = 02958343 Sample = a015b428cf628af3522dcdfaad316d22 Losses = ['1097.8074', '3323.2973', '10.9449', '0.3954'] Metrics = ['0.5843', '10.9449', '0.3954', '44.7437']
+2026-12-13 01:52:32,668 - OriginalFoldingNet - INFO - Test[600/1200] Taxonomy = 03001627 Sample = faef9e4cff5fa61987be36ce60737655 Losses = ['1066.5610', '3081.3000', '13.4945', '0.8763'] Metrics = ['0.4659', '13.4945', '0.8763', '47.4215']
+2026-12-13 01:58:30,584 - OriginalFoldingNet - INFO - Test[800/1200] Taxonomy = 04256520 Sample = 4c92e530e76f4ee3febad4f49b26ec52 Losses = ['1044.7452', '2974.1371', '12.6616', '0.4537'] Metrics = ['0.4045', '12.6616', '0.4537', '96.1715']
+2026-12-13 02:03:13,340 - OriginalFoldingNet - INFO - Test[1000/1200] Taxonomy = 04379243 Sample = 79d0985603f7ff3be6c5cd45aa112726 Losses = ['1159.4883', '3795.1975', '12.1206', '0.6716'] Metrics = ['0.4879', '12.1206', '0.6716', '38.8802']
+2026-12-13 02:08:16,628 - OriginalFoldingNet - INFO - Test[1200/1200] Taxonomy = 04530566 Sample = 294644520ccc2ce27795dd28016933fc Losses = ['956.7754', '2591.3534', '6.9522', '0.1367'] Metrics = ['0.8257', '6.9522', '0.1367', '15.2953']
+2026-12-13 02:08:16,678 - OriginalFoldingNet - INFO - [TEST] Metrics = ['0.4841', '13.0543', '0.7227', '50.8430']
+2026-12-13 02:08:16,698 - OriginalFoldingNet - INFO - ============================ TEST RESULTS ============================
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - Taxonomy	#Sample	F-Score	CDL1	CDL2	EMDistance	#ModelName	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 02691156	150	0.743 	8.325 	0.291 	28.859 	airplane	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 02933112	150	0.374 	14.217 	0.684 	60.638 	cabinet	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 02958343	150	0.504 	11.632 	0.423 	49.409 	car	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 03001627	150	0.395 	15.965 	1.157 	60.982 	chair	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 03636649	150	0.424 	14.249 	0.925 	53.085 	lamp	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 04256520	150	0.332 	15.838 	0.961 	62.202 	sofa	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 04379243	150	0.548 	12.592 	0.809 	49.715 	table	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - 04530566	150	0.552 	11.617 	0.532 	41.854 	watercraft	
+2026-12-13 02:08:16,699 - OriginalFoldingNet - INFO - Overall 		0.484 	13.054 	0.723 	50.843 	

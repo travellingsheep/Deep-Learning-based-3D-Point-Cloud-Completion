@@ -1,0 +1,198 @@
+{
+  "run_id": "test_formal",
+  "seed": 0,
+  "code_revision": "c76dcbca18f6173ca036e72063da32035edb5913",
+  "working_tree_dirty": false,
+  "source_snapshot_path": null,
+  "dataset_root": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion",
+  "model_config_path": "model_config.json",
+  "metric_conventions_path": "metric_conventions.json",
+  "effective_config": {
+    "optimizer": {
+      "type": "Adam",
+      "kwargs": {
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "weight_decay": 1e-06
+      }
+    },
+    "scheduler": {
+      "type": "StepLR",
+      "kwargs": {
+        "step_size": 1000,
+        "gamma": 1.0
+      }
+    },
+    "dataset": {
+      "train": {
+        "NAME": "PCN",
+        "CATEGORY_FILE_PATH": "data/PCN/PCN.json",
+        "N_POINTS": 16384,
+        "N_RENDERINGS": 8,
+        "PARTIAL_POINTS_PATH": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd",
+        "COMPLETE_POINTS_PATH": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd",
+        "CARS": false,
+        "subset": "train",
+        "bs": 96
+      },
+      "val": {
+        "NAME": "PCN",
+        "CATEGORY_FILE_PATH": "data/PCN/PCN.json",
+        "N_POINTS": 16384,
+        "N_RENDERINGS": 8,
+        "PARTIAL_POINTS_PATH": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd",
+        "COMPLETE_POINTS_PATH": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd",
+        "CARS": false,
+        "subset": "val",
+        "seed": 0
+      },
+      "test": {
+        "NAME": "PCN",
+        "CATEGORY_FILE_PATH": "data/PCN/PCN.json",
+        "N_POINTS": 16384,
+        "N_RENDERINGS": 8,
+        "PARTIAL_POINTS_PATH": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/partial/%s/%s/%02d.pcd",
+        "COMPLETE_POINTS_PATH": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/data/ShapeNetCompletion/%s/complete/%s/%s.pcd",
+        "CARS": false,
+        "subset": "test",
+        "seed": 0
+      }
+    },
+    "model": {
+      "NAME": "OriginalFoldingNet",
+      "num_pred": 16384,
+      "encoder_channel": 512,
+      "k": 16,
+      "grid_range": 0.3,
+      "symmetric_graph": true,
+      "include_self_in_pool": false,
+      "mask_zero_points": false,
+      "loss_type": "cd_l1_max",
+      "loss_eps": 1e-06
+    },
+    "total_bs": 96,
+    "step_per_update": 1,
+    "max_epoch": 300,
+    "consider_metric": "CDL1",
+    "experiment_path": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/test_formal",
+    "tfboard_path": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/TFBoard/test_formal",
+    "artifacts_dir": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/test_formal/artifacts",
+    "config_source": "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/experiments/queues/formal_gpu_c76dcbc_20261210_235000/OriginalFoldingNet.yaml",
+    "preprocessing": {
+      "dataset_name": "PCN",
+      "input_num_points": 2048,
+      "complete_num_points": 16384,
+      "coordinate_normalization": "raw_dataset_coordinates_preserved",
+      "train_transforms": [
+        {
+          "type": "RandomSamplePoints",
+          "n_points": 2048,
+          "padding": "zero"
+        },
+        {
+          "type": "RandomMirrorPoints"
+        },
+        {
+          "type": "ToTensor"
+        }
+      ],
+      "eval_transforms": [
+        {
+          "type": "DeterministicSamplePoints",
+          "n_points": 2048,
+          "padding": "zero"
+        },
+        {
+          "type": "ToTensor"
+        }
+      ]
+    },
+    "save_freq": 1,
+    "save_val_pc": false,
+    "val_freq": 1,
+    "seed": 0,
+    "deterministic": false,
+    "num_workers": 4,
+    "cli_argv": [
+      "/home/slt/Deep-Learning-based-3D-Point-Cloud-Completion/PoinTr/main.py",
+      "--config",
+      "experiments/queues/formal_gpu_c76dcbc_20261210_235000/OriginalFoldingNet.yaml",
+      "--exp_name",
+      "formal",
+      "--num_workers",
+      "4",
+      "--seed",
+      "0",
+      "--test",
+      "--ckpts",
+      "experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth"
+    ],
+    "cli_args": {
+      "config": "experiments/queues/formal_gpu_c76dcbc_20261210_235000/OriginalFoldingNet.yaml",
+      "launcher": "none",
+      "local_rank": 0,
+      "num_workers": 4,
+      "seed": 0,
+      "deterministic": false,
+      "sync_bn": false,
+      "exp_name": "test_formal",
+      "start_ckpts": null,
+      "ckpts": "experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/formal/ckpt-best.pth",
+      "val_freq": 1,
+      "save_freq": 1,
+      "save_val_pc": false,
+      "resume": false,
+      "test": true,
+      "mode": null,
+      "experiment_path": "./experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/test_formal",
+      "tfboard_path": "./experiments/OriginalFoldingNet/formal_gpu_c76dcbc_20261210_235000/TFBoard/test_formal",
+      "log_name": "OriginalFoldingNet",
+      "use_gpu": true,
+      "distributed": false
+    },
+    "hardware": {
+      "CUDA_VISIBLE_DEVICES": "GPU-7dfba8a5-c5d3-973f-6e8a-9e33ce06db1b",
+      "use_gpu": true,
+      "gpu_count": 1,
+      "gpu_devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3090"
+        }
+      ],
+      "distributed": false,
+      "world_size": 1,
+      "local_rank": 0,
+      "process_device_mapping": {
+        "pid": 2883484,
+        "rank": 0,
+        "local_rank": 0,
+        "device": "cuda:0"
+      }
+    }
+  },
+  "save_policy": {
+    "validation_metrics": "every_validation",
+    "validation_images": "none",
+    "validation_pointclouds": "none",
+    "test_metrics": "all_samples_final_test",
+    "test_pointclouds": "all_samples_final_test",
+    "test_images": "selected_cases_final_test",
+    "local_error_arrays_and_images": "selected_cases_offline_after_final_test"
+  },
+  "case_selection": {
+    "metric": "cd_l1_raw",
+    "scope": "split",
+    "success_direction": "asc",
+    "failure_direction": "desc",
+    "count_per_group": 5,
+    "tie_break_fields": [
+      "taxonomy_id",
+      "model_id",
+      "view_id"
+    ]
+  }
+}

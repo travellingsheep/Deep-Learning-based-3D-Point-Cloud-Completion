@@ -1,0 +1,22 @@
+{
+  "run_id": "test_formal",
+  "model": {
+    "NAME": "OriginalFoldingNet",
+    "num_pred": 16384,
+    "encoder_channel": 512,
+    "k": 16,
+    "grid_range": 0.3,
+    "symmetric_graph": true,
+    "include_self_in_pool": false,
+    "mask_zero_points": false,
+    "loss_type": "cd_l1_max",
+    "loss_eps": 1e-06
+  },
+  "checkpoints": [
+    {
+      "path": "checkpoints/epoch_297.pth",
+      "epoch": 297,
+      "role": "epoch"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "run_id": "test_formal",
+  "model": {
+    "NAME": "PCN",
+    "num_pred": 16384,
+    "encoder_channel": 1024,
+    "use_bn": true
+  },
+  "checkpoints": [
+    {
+      "path": "checkpoints/epoch_150.pth",
+      "epoch": 150,
+      "role": "epoch"
+    }
+  ]
+}
