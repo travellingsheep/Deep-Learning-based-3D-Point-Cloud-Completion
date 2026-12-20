@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点云补全 · 交互对照</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/plotly.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">3D POINT CLOUD COMPLETION</p>
+        <h1>点云补全<span>交互对照</span></h1>
+        <p class="intro">从局部观测到完整形状，逐一查看七个模型的补全结果。</p>
+      </div>
+      <div class="summary"><span><b>08</b> 类别</span><span><b>24</b> 样本</span><span><b>07</b> 模型</span></div>
+    </header>
+
+    <section class="toolbar" aria-label="样本与视图设置">
+      <label class="field">物体类别<select id="category" disabled></select></label>
+      <label class="field sample-field">输入样本<select id="sample" disabled></select></label>
+      <div class="toolbar-end">
+        <label class="size-control" for="point-size">点大小<input id="point-size" type="range" min="0.2" max="2.0" step="0.1" value="0.5"><output id="point-size-value">0.5</output></label>
+        <button id="reset" disabled>重置视角 <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <div class="sample-info"><span id="sample-badge" class="badge">准备中</span><span id="sample-id"></span><span id="view-label"></span></div>
+
+    <section class="panels" aria-label="输入、模型输出与真实点云">
+      <article class="panel">
+        <header class="panel-heading"><div><p class="panel-index">01 / OBSERVATION</p><h2><i class="dot input-dot"></i>输入点云</h2></div><span id="input-count" class="count">—</span></header>
+        <div id="input-plot" class="plot" aria-label="可旋转的输入点云"></div>
+        <footer><span>Input</span><span>保留有效观测点</span></footer>
+      </article>
+      <article class="panel prediction-panel">
+        <header class="panel-heading"><div><p class="panel-index">02 / PREDICTION</p><h2><i class="dot prediction-dot"></i>模型输出</h2></div><label class="model-label"><span class="sr-only">选择模型</span><select id="model" disabled></select></label></header>
+        <div id="prediction-plot" class="plot" aria-label="可旋转的模型预测点云"></div>
+        <footer><span id="prediction-model">Prediction</span><span id="prediction-count">—</span></footer>
+      </article>
+      <article class="panel">
+        <header class="panel-heading"><div><p class="panel-index">03 / GROUND TRUTH</p><h2><i class="dot gt-dot"></i>真实点云</h2></div><span id="gt-count" class="count">—</span></header>
+        <div id="gt-plot" class="plot" aria-label="可旋转的完整真实点云"></div>
+        <footer><span>Ground Truth</span><span>完整形状参考</span></footer>
+      </article>
+    </section>
+
+    <section class="bottom-bar" aria-label="模型指标和交互提示">
+      <div class="interaction-note"><span class="sync-symbol" aria-hidden="true">↔</span><div><strong>三栏视角同步</strong><p>拖拽旋转 · 滚轮缩放 · 右键拖拽平移</p></div></div>
+      <div class="metrics"><div><span>CD-L1 ×1000 ↓</span><strong id="cd-l1">—</strong></div><div><span>F-score ↑</span><strong id="fscore">—</strong></div><div><span>Precision ↑</span><strong id="precision">—</strong></div><div><span>Recall ↑</span><strong id="recall">—</strong></div></div>
+    </section>
+    <p id="status" role="status" aria-live="polite">正在加载本地点云…</p>
+    <p class="selection-note">每类选取 3 个形态不同的样本，兼顾 PCN 补全效果。# 表示 PCN 按 CD-L1 从低到高的类内排名（每类 150 个样本）。</p>
+    <noscript>请启用 JavaScript 以显示三维点云。</noscript>
+  </main>
+</body>
+</html>
