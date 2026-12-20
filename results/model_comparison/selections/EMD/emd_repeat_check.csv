@@ -1,7 +1,0 @@
-source,repeat,emd_x1000,prediction_path
-archived,1,64.02955949306488,experiments\FoldingNet\PCN_models\test_foldingnet_best_vis\artifacts\test\epoch_146\samples\02933112\62d67406fb239e21533276a8c0b1c862__view_00\sample.npz
-archived,2,64.03227150440216,experiments\FoldingNet\PCN_models\test_foldingnet_best_vis\artifacts\test\epoch_146\samples\02933112\62d67406fb239e21533276a8c0b1c862__view_00\sample.npz
-archived,3,69.08412277698517,experiments\FoldingNet\PCN_models\test_foldingnet_best_vis\artifacts\test\epoch_146\samples\02933112\62d67406fb239e21533276a8c0b1c862__view_00\sample.npz
-rerun,1,65.39225578308105,experiments\model_comparison\predictions\EMD\FoldingNet\02933112_62d67406fb239e21533276a8c0b1c862__view_00.npz
-rerun,2,65.0978684425354,experiments\model_comparison\predictions\EMD\FoldingNet\02933112_62d67406fb239e21533276a8c0b1c862__view_00.npz
-rerun,3,65.41717052459717,experiments\model_comparison\predictions\EMD\FoldingNet\02933112_62d67406fb239e21533276a8c0b1c862__view_00.npz
