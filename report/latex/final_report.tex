@@ -1,5 +1,5 @@
 % !TEX program = xelatex
-\documentclass[zihao=5, a4paper, UTF8]{ctexart}
+\documentclass[zihao=5, a4paper, UTF8, fontset=none]{ctexart}
 
 % ==================== 字体配置（复现 Windows 宋体/黑体/仿宋 + Times New Roman + Consolas） ====================
 \usepackage{fontspec}
@@ -12,6 +12,9 @@
 \setCJKfamilyfont{zhhei}{SimHei}[AutoFakeBold=1.5]
 \setCJKfamilyfont{zhsong}{SimSun}[AutoFakeBold=2.0]
 \setCJKfamilyfont{zhfs}{FangSong}
+\providecommand{\songti}{\CJKfamily{zhsong}}
+\providecommand{\heiti}{\CJKfamily{zhhei}}
+\providecommand{\fangsong}{\CJKfamily{zhfs}}
 
 % ==================== 页面几何（对齐 A4 单栏 22mm 页边距） ====================
 \usepackage[
@@ -42,7 +45,7 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{enumitem}
-\usepackage{placeins}
+\usepackage[section]{placeins}
 \usepackage{xurl}
 \usepackage[
   colorlinks=true,
@@ -322,9 +325,9 @@ PoinTr\upcite{yu2021pointr} 将三维点云补全建模为点集到点集的序�
   \centering
   \caption{三大基础模型在输入表征、生成范式与统一测试集（1,200 样本）六项指标上的演进对比}
   \label{tab:three_gen}
-  \scriptsize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{lllrrrrrr}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}Xrrrrrr}
     \toprule
     演进阶段与模型 & 输入表征 & 补全生成范式 & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score$\uparrow$ & Prec.$\uparrow$ & Rec.$\uparrow$ & EMD$\downarrow$ \\
     \midrule
@@ -332,7 +335,7 @@ PoinTr\upcite{yu2021pointr} 将三维点云补全建模为点集到点集的序�
     第二代：PCN（ep 150） & 单一全局向量（两层 PointNet） & 1,024 粗点 + $4\times 4$ 局部网格解耦 & 11.0605 & 0.4724 & 0.6032 & 0.6036 & 0.6211 & 39.3608 \\
     第三代：PoinTr（ep 298） & 128 个多局部点代理序列 & 几何感知 Transformer + 拼接输入 & \textbf{7.8183} & \textbf{0.2447} & \textbf{0.7620} & \textbf{0.7923} & \textbf{0.7420} & \textbf{27.5525} \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 \begin{figure}[!htbp]
@@ -355,8 +358,8 @@ PoinTr\upcite{yu2021pointr} 将三维点云补全建模为点集到点集的序�
   \centering
   \caption{复杂椅子样本（\code{e2acc4d276fda3d77d70172a29ade99a}）的三基线定量指标与视觉演进特征}
   \label{tab:chair_three}
-  \scriptsize
-  \setlength{\tabcolsep}{4.5pt}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lrrrrl}
     \toprule
     模型（checkpoint） & CD-L1$\downarrow$ & F-score$\uparrow$ & Precision$\uparrow$ & Recall$\uparrow$ & 跨代视觉特征 \\
@@ -412,7 +415,7 @@ PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{ba
   \caption{PoinTr 开源仓库与 PCN、FoldingNet 原论文实现的三处核心偏移}
   \label{tab:impl_drift}
   \footnotesize
-  \begin{tabularx}{\textwidth}{llXXl}
+  \begin{tabularx}{\textwidth}{ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
     \toprule
     涉及模型 & 差异维度 & 原论文 / 官方原版实现 & PoinTr 仓库实现 & 对应章节 \\
     \midrule
@@ -429,8 +432,8 @@ PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{ba
   \centering
   \caption{PoinTr 原论文 Table 3 中三行基线的 8 类算术均值验算结果}
   \label{tab:table3_audit}
-  \scriptsize
-  \setlength{\tabcolsep}{3.5pt}
+  \fontsize{8pt}{10.5pt}\selectfont
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{lrrrrrrrrrrc}
     \toprule
     论文 Table 3 模型行 & 报告 Avg & Air & Cab & Car & Cha & Lam & Sof & Tab & Wat & 8 类算术均值验算 & 差值 \\
@@ -455,8 +458,8 @@ PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{ba
   \centering
   \caption{PCN 三个版本的训练配置与统一测试集（1,200 样本）六项指标对比}
   \label{tab:pcn_ablation}
-  \scriptsize
-  \setlength{\tabcolsep}{3.2pt}
+  \fontsize{8pt}{10.5pt}\selectfont
+  \setlength{\tabcolsep}{2.8pt}
   \begin{tabular}{llllrrrrrr}
     \toprule
     PCN 版本 & 损失与权重调度 & BN & Batch/Epoch & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score$\uparrow$ & Prec.$\uparrow$ & Rec.$\uparrow$ & EMD$\downarrow$ \\
@@ -515,8 +518,9 @@ PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{ba
   \centering
   \caption{仓库版 FoldingNet 与独立复现原论文版 OriginalFoldingNet 的配置差异与统一测试指标对照}
   \label{tab:orig_folding}
-  \scriptsize
-  \begin{tabularx}{\textwidth}{lXXl}
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{llll}
     \toprule
     对比维度 / 指标 & FoldingNet（仓库版，ep 146） & OriginalFoldingNet（原论文版，ep 297） & 相对变化 \\
     \midrule
@@ -531,7 +535,7 @@ PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{ba
     Recall$\uparrow$ & 0.3474 & \textbf{0.4204} & +0.0730（变好） \\
     近似 EMD $\times 1000\downarrow$ & 53.6606 & \textbf{50.8430} & $-$5.3\%（变好） \\
     \bottomrule
-  \end{tabularx}
+  \end{tabular}
 \end{table}
 
 逐样本配对表明，1,200 例中有 802 例同时出现 Recall 上升与 Precision 下降：整体 Recall 提高 7.30 个百分点，F-score@1\% 提高 4.97 个百分点，近似 EMD 降低 5.3\%，但 Precision 下降 9.49 个百分点，大偏移离群点使 CD-L1 上升 9.1\%、CD-L2 上升 45.3\%。图~\ref{fig:folding_cmp} 与表~\ref{tab:folding_chair} 的椅子样本（\code{87991eba...}，629 个有效点）直观展现了这一权衡：图编码器版对椅背中央与座面的覆盖更充分（Recall 由 0.2967 升至 0.4907，F-score 由 0.4422 升至 0.5672），同时在座面下方产生了较多悬浮点，导致 CD-L1 从 10.2623 升至 12.5548。
@@ -558,7 +562,7 @@ PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{ba
   \end{tabular}
 \end{table}
 
-在极端困难样本上，残缺边界与补零点对局部近邻构图的干扰尤为显著。例如在椅子样本 \code{816d1c51...}（1,951 个有效点集中于单一平面）上，图编码器版在远离真值表面处生成了整块竖直错面，16,384 个预测点中有 13,764 个距真值至少 0.05，使 CD-L1 升至 81.3366（仓库版为 29.6326）。全测试集近邻构图统计进一步显示，在未屏蔽补零点（\code{mask\_zero\_points = false}）时，1,200 例中有 520 例存在 $(0, 0, 0)$ 占位点进入有效点 16 近邻的情况，涉及有效点 4,704 / 1,325,524（约 0.35\%），由此引入的局部协方差失真会在两层图池化中向外传播。
+在极端困难样本上，残缺边界与补零点对局部近邻构图的干扰尤为显著。例如在椅子样本~\code{816d1c51\allowbreak{}...}（1,951 个有效点集中于单一平面）上，图编码器版在远离真值表面处生成了整块竖直错面，16,384 个预测点中有 13,764 个距真值至少 0.05，使 CD-L1 升至 81.3366（仓库版为 29.6326）。全测试集近邻构图统计进一步显示，在未屏蔽补零点（\code{mask\_\allowbreak{}zero\_\allowbreak{}points = false}）时，1,200 例中有 520 例存在 $(0, 0, 0)$ 占位点进入有效点 16 近邻的情况，涉及有效点 4,704 / 1,325,524（约 0.35\%），由此引入的局部协方差失真会在两层图池化中向外传播。
 
 \subsection{AdaPoinTr（TPAMI 2023）：前沿基线、计算图审计与指标分叉}
 
@@ -665,8 +669,8 @@ AdaPoinTr\upcite{yu2023adapointr} 沿用 PoinTr 的多代理编码与粗细解�
   \centering
   \caption{七组模型在 PCN 测试集（1,200 样本）上的统一口径六项总体指标汇总}
   \label{tab:all_seven}
-  \scriptsize
-  \setlength{\tabcolsep}{4pt}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{lrrrrrrr}
     \toprule
     实验模型 & 最佳 Epoch & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score@1\%$\uparrow$ & Precision$\uparrow$ & Recall$\uparrow$ & 近似 EMD$\downarrow$ \\
@@ -750,8 +754,8 @@ AdaPoinTr\upcite{yu2023adapointr} 沿用 PoinTr 的多代理编码与粗细解�
   \centering
   \caption{七组模型在 1,200 个测试样本上各指标严格胜出（唯一最优）样本数统计}
   \label{tab:win_rate}
-  \scriptsize
-  \setlength{\tabcolsep}{4.5pt}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lrrrrrrrr}
     \toprule
     指标 & PCN & PCN\_no\_bn & PCN\_bn & FoldingNet & OriginalFoldingNet & PoinTr & AdaPoinTr & 并列 \\
@@ -770,7 +774,7 @@ AdaPoinTr 在 CD-L1（93.3\%）与 F-score@1\%（93.5\%）上在绝大多数样�
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.73\textwidth]{fig5_3.png}
+  \includegraphics[width=0.69\textwidth]{fig5_3.png}
   \caption{灯类别样本（\code{03636649/185b2436cc0404096ef2faffa907bc32}，视角 \code{00}）的 $3\times 3$ 网格七模型同视角对比（按行依次为 Input、FoldingNet、OriginalFoldingNet；PCN、PCN\_bn、PCN\_no\_bn；PoinTr、AdaPoinTr 与 GT）}
   \label{fig:lamp_grid}
 \end{figure}
@@ -779,7 +783,7 @@ AdaPoinTr 在 CD-L1（93.3\%）与 F-score@1\%（93.5\%）上在绝大多数样�
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.73\textwidth]{fig5_4.png}
+  \includegraphics[width=0.66\textwidth]{fig5_4.png}
   \caption{沙发样本（\code{04256520/b15fb2ddfff73f502cf0d9a4f66100ac}，视角 \code{00}）的 $3\times 3$ 网格七模型对比，展示 FoldingNet 的 CD-L1 与 F-score 排序倒挂现象}
   \label{fig:sofa_grid}
 \end{figure}
@@ -790,7 +794,7 @@ AdaPoinTr 在 CD-L1（93.3\%）与 F-score@1\%（93.5\%）上在绝大多数样�
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.84\textwidth]{fig5_5.png}
+  \includegraphics[width=0.73\textwidth]{fig5_5.png}
   \caption{交互式三维点云补全对照网站实际运行界面截图}
   \label{fig:website}
 \end{figure}
@@ -853,28 +857,30 @@ AdaPoinTr 在 CD-L1（93.3\%）与 F-score@1\%（93.5\%）上在绝大多数样�
   \centering
   \caption{团队成员核心分工总表}
   \label{tab:team}
-  \scriptsize
-  \renewcommand{\arraystretch}{0.95}
-  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.4cm}X}
+  \fontsize{7.5pt}{9.2pt}\selectfont
+  \renewcommand{\arraystretch}{0.94}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{2.95cm}X}
     \toprule
     成员 & 核心定位 & 主要工程、实验与报告交付 \\
     \midrule
     吕欣阳 & 项目统筹、基线对齐、结果汇总与全稿定稿 & 筛选 PoinTr 基线并核查论文差异，制定前期接口规范并开发数据集探查、曲线与多模型对比分析脚本；修复零点过滤口径并重算统一归档前三基线及七模型全量测试指标；实现原版 PCN 损失与 PCN\_bn / PCN\_no\_bn 对照代码；开发上线交互式三维点云可视化网站；独立完成汇报 PPT 与汇报稿并主答辩；起草实验报告初稿并撰写摘要、第 1、3.4、4.1、5、6、7 章及附录 A/B，负责全稿准确性核查、跨模型失败补充与最终 LaTeX 定稿 \\
-    \addlinespace[2pt]
+    \addlinespace[1.5pt]
     俞舜云 & 运行与可视化基建、原版 FoldingNet 与 AdaPoinTr 实验 & 修正 7 份配置验证集划分并搭建训练追踪与离线案例渲染基建；独立复现对齐 CVPR 2018 原论文的 OriginalFoldingNet、损失函数与单测；运行并归档 AdaPoinTr（4$\times$RTX 3090，600 epoch）完整训练测试结果；撰写第 3.1、4.3 与 4.4.2 节，并负责全组完稿后的报告精简重构、图表重绘与 LaTeX 初版排版 \\
-    \addlinespace[2pt]
+    \addlinespace[1.5pt]
     申乐天 & 多模型训练对照、CUDA 维度修复与结构消融分析 & 修复逐样本 CUDA EMD 批次维度问题并补充单测；完成 6 组模型的训练实验，并整理归档 PCN\_bn、PCN\_no\_bn 与 OriginalFoldingNet 三组对照实验的完整训练记录及测试结果；深入分析 FoldingNet 与 PCN 结构及消融机制，撰写第 2.3（CUDA EMD 小段）、3.2 与 4.2 节；整理答辩潜在提问与核心概念应答要点 \\
-    \addlinespace[2pt]
+    \addlinespace[1.5pt]
     戴益阳 & 评估与测试基建、AdaPoinTr 环境搭建与深度诊断分析 & 实现确定性采样、基于 Torch/CUDA 的统一指标计算、评估与推理流程对齐、结构化产物落盘及自动化测试框架；搭建 AdaPoinTr 可复现训练与测试环境；设计前沿基线对照方向并完成计算图审计与多指标分叉剖析；撰写第 2 章（主体）、3.3、4.4.1 与 4.4.3 节，参与 PPT 审校与问题梳理 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
+\FloatBarrier
+
 % ==================== 参考文献 ====================
-\vspace{-6pt}
+\vspace{-8pt}
 \renewcommand{\refname}{\zihao{4}\heiti\bfseries 参考文献}
 \begin{thebibliography}{9}
-  \setlength{\itemsep}{1pt}
+  \setlength{\itemsep}{0.5pt}
   \footnotesize
   \bibitem{yang2018foldingnet} Yang Y, Feng C, Shen Y, et al. FoldingNet: Point Cloud Auto-encoder via Deep Grid Deformation[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2018.
   \bibitem{yuan2018pcn} Yuan W, Khot T, Held D, et al. PCN: Point Completion Network[C]//International Conference on 3D Vision (3DV), 2018.
