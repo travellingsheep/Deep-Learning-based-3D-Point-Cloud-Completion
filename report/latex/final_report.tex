@@ -1,0 +1,1005 @@
+% !TEX program = xelatex
+\documentclass[zihao=5, a4paper, UTF8]{ctexart}
+
+% ==================== 字体配置（复现 Windows 宋体/黑体/仿宋 + Times New Roman + Consolas） ====================
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.86]
+\setCJKmainfont{SimSun}[AutoFakeBold=2.0]
+\setCJKsansfont{SimHei}[AutoFakeBold=1.5]
+\setCJKmonofont{FangSong}
+\setCJKfamilyfont{zhhei}{SimHei}[AutoFakeBold=1.5]
+\setCJKfamilyfont{zhsong}{SimSun}[AutoFakeBold=2.0]
+\setCJKfamilyfont{zhfs}{FangSong}
+
+% ==================== 页面几何（对齐 A4 单栏 22mm 页边距） ====================
+\usepackage[
+  a4paper,
+  left=22mm,
+  right=22mm,
+  top=24mm,
+  bottom=22mm,
+  headheight=21pt,
+  headsep=8pt,
+  footskip=22pt
+]{geometry}
+
+% ==================== 行距与段落间距 ====================
+\linespread{1.3}\selectfont
+\setlength{\parskip}{2pt}
+
+% ==================== 常用宏包 ====================
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={基于深度学习的三维点云补全：范式演化、实现对齐与多维诊断},
+  pdfauthor={吕欣阳，俞舜云，申乐天，戴益阳}
+]{hyperref}
+
+% 图片根目录
+\graphicspath{{../imgs/refined/}}
+
+% ==================== 章节标题样式 ====================
+\ctexset{
+  section = {
+    format = \zihao{4}\heiti\bfseries\raggedright,
+    aftername = \quad,
+    beforeskip = 12pt plus 3pt minus 2pt,
+    afterskip = 6pt plus 2pt minus 1pt,
+  },
+  subsection = {
+    format = \zihao{-4}\heiti\bfseries\raggedright,
+    aftername = \quad,
+    beforeskip = 9pt plus 2pt minus 1pt,
+    afterskip = 4pt plus 1pt minus 1pt,
+  },
+  subsubsection = {
+    format = \zihao{5}\heiti\bfseries\raggedright,
+    aftername = \quad,
+    beforeskip = 6pt plus 2pt minus 1pt,
+    afterskip = 3pt plus 1pt minus 1pt,
+  }
+}
+
+% ==================== 图表按章编号（图 3-1、表 2-1）与图注/表注样式 ====================
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\renewcommand{\thefigure}{\arabic{section}-\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}-\arabic{table}}
+
+\DeclareCaptionFont{heitis}{\small\heiti\bfseries}
+\DeclareCaptionFont{songs}{\small\songti}
+\captionsetup{
+  font=songs,
+  labelfont=heitis,
+  labelsep=quad,
+  justification=centering,
+  skip=5pt
+}
+\captionsetup[table]{position=top, skip=5pt}
+\captionsetup[figure]{position=bottom, skip=5pt}
+\captionsetup[sub]{font=footnotesize, labelfont={footnotesize,bf}, skip=3pt}
+
+% ==================== 页眉与页脚 ====================
+\definecolor{headergray}{gray}{0.45}
+\definecolor{rulegray}{gray}{0.75}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\zihao{-5}\color{headergray} 计算机视觉课程研究报告（PCN Benchmark）}
+\fancyhead[R]{\zihao{-5}\color{headergray} 基于深度学习的三维点云补全}
+\fancyfoot[C]{\zihao{-5}\color{headergray} --\ \thepage\ --}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\zihao{-5}\color{headergray} --\ \thepage\ --}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ==================== 浮动体排版优化（避免图片单独占页） ====================
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.82}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{5}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\emergencystretch=1.2em
+
+% ==================== 辅助宏 ====================
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\appitem}[3]{%
+  \noindent\begin{minipage}{\textwidth}%
+  {\fontsize{7.1pt}{8.8pt}\selectfont\textbf{#1}：#2\par}%
+  \vspace{1pt}%
+  {\centering\includegraphics[width=0.82\textwidth]{#3}\par}%
+  \end{minipage}\par\vspace{2pt}%
+}
+
+% ==================== 正文开始 ====================
+\begin{document}
+\thispagestyle{firstpage}
+
+% -------------------- 标题与作者区 --------------------
+\begin{center}
+  {\fontsize{18pt}{25pt}\selectfont\heiti\bfseries 基于深度学习的三维点云补全：\\[2pt]范式演化、实现对齐与多维诊断\par}
+  \vspace{8pt}
+  {\zihao{4}\fangsong 吕欣阳，俞舜云，申乐天，戴益阳\par}
+  \vspace{3pt}
+  {\zihao{-5}\fangsong （计算机视觉课程实验小组\quad 作业九：基于深度学习的三维点云补全，PCN Benchmark）\par}
+\end{center}
+
+\vspace{6pt}
+
+% -------------------- 摘要区（收紧横线内外留白） --------------------
+\noindent\color{rulegray}\rule{\textwidth}{0.5pt}\color{black}\par
+\vspace{6pt}
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+  {\zihao{-5}\linespread{1.28}\selectfont
+  \noindent{\heiti\bfseries 摘\quad 要：}针对三维传感中因单视角遮挡导致的点云缺失问题，本文在 PCN（ShapeNet 8 类）标准基准上系统复现并对比了四代深度学习点云补全范式——FoldingNet、PCN、PoinTr 与 AdaPoinTr，并围绕主流开源代码库与原论文之间的实现偏移开展了四组受控对照实验，累计完成 7 组完整训练与统一测试（实测总算力 281.1 RTX 3090 GPU-hours）。在 1,200 例测试集上，随着生成范式从全局二维网格折叠演进至粗细两阶段解耦、局部点代理与几何感知 Transformer，CD-L1 $\times$1000 由 11.9601 降至 6.5184（降幅 45.5\%），F-score@1\% 由 0.4344 提高至 0.8442。本文的主要工作与发现包括：（1）量化了 PoinTr 零点过滤规则对拼接型与非拼接型模型的非对称影响，定位了开源库中的三处实现偏移，并核查出 PoinTr 原论文 Table 3 中 PCN 一行的 8 类算术均值录入异常；（2）完成了 PCN 原版渐进 CD-L1 损失对齐与单变量 BatchNorm 消融，关闭 BatchNorm 后测试集 CD-L1 降至 9.6996（接近原论文 9.636）；同时独立复现 CVPR 2018 原版 OriginalFoldingNet，量化了局部图编码器在残缺补全中的覆盖与精度权衡；（3）复现了前沿强基线 AdaPoinTr 并对齐原论文精度（6.5184 与 6.53），经计算图审计发现开源实现中 \code{query\_ranking} 打分模块在训练期无梯度回传，并通过六指标逐样本配对揭示了 CD 与近似 EMD 的类别分叉及局部锐利但全局拓扑错误的失效模式；（4）构建并上线了支持 7 组模型无降采样同步旋转对比的交互式三维点云可视化诊断网站。\par
+  \vspace{5pt}
+  \noindent{\heiti\bfseries 关键词：}三维点云补全；深度学习；PCN 基准；消融实验；Chamfer 距离；最优传输距离\par
+  \vspace{3pt}
+  \noindent{\heiti\bfseries 代码仓库：}\url{https://github.com/travellingsheep/Deep-Learning-based-3D-Point-Cloud-Completion}\par
+  \vspace{2pt}
+  \noindent{\heiti\bfseries 在线演示：}\url{https://pcn-completion-lab.icybadge4096.chatgpt.site/}\par}
+\end{minipage}
+\end{center}
+\vspace{6pt}
+\noindent\color{rulegray}\rule{\textwidth}{0.5pt}\color{black}\par
+\vspace{6pt}
+
+% ==================== 1 引言 ====================
+\section{引言}
+
+三维点云以无序点集直接表征物体表面几何，兼具存储紧凑与几何保真度高的特点。在实际的激光雷达或深度相机单视角采集中，由于视角受限、物体自遮挡与表面反射特性，原始采集点云往往存在大面积局部缺失与密度不均。三维点云补全（Point Cloud Completion）旨在学习从残缺输入点云 $X \in \mathbb{R}^{N \times 3}$（本任务取 $N = 2048$）到均匀稠密完整点云 $\hat{Y} \in \mathbb{R}^{M \times 3}$（本任务取 $M = 16384$）的映射，在推理缺失区域拓扑与几何细节的同时，高保真地保留已观测部分的形状信息。
+
+本文围绕三条主线组织全部实验与分析：首先，在统一数据划分与评测协议下依次复现 FoldingNet\upcite{yang2018foldingnet}、PCN\upcite{yuan2018pcn}、PoinTr\upcite{yu2021pointr} 并拓展至 AdaPoinTr\upcite{yu2023adapointr}，系统梳理“全局网格折叠 $\to$ 粗细两阶段解耦 $\to$ 局部点代理与几何注意力”的技术演进脉络；其次，逐项比对主流开源库\upcite{pointr_repo} 与原论文实现，量化评测口径陷阱与实现偏移，开展 PCN 损失与 BatchNorm 消融、原论文版 OriginalFoldingNet 对照及 AdaPoinTr 计算图审计；最后，构建覆盖 7 组模型、6 项指标、1,200 样本逐例配对与在线三维交互检视的综合诊断框架，讨论方法边界与算力取舍。
+
+% ==================== 2 数据集与统一评估协议 ====================
+\section{数据集与统一评估协议}
+
+\subsection{PCN 数据集与确定性输入}
+
+本实验采用 PoinTr 代码库组织的 PCN 版 ShapeNet 补全基准，涵盖飞机、柜子、汽车、椅子、灯、沙发、桌子与船 8 个类别。所有原始点云均以 \code{.pcd}（ASCII v0.7）格式存储，并在归一化无量纲坐标系下完成尺度对齐，核心数据规格见表~\ref{tab:dataset}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{PCN 数据集划分与点云维度规格}
+  \label{tab:dataset}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrlll}
+    \toprule
+    数据划分 & 物体样本数 & 每类样本数 & 残缺视角配置 & 输入维度（有效点数） & 真值维度 \\
+    \midrule
+    训练集 & 28,974 & 视类别分布 & 每物体 8 视角（共 231,792 文件，每轮随机抽 1 视角） & \code{[2048, 3]}（209～2,043） & \code{[16384, 3]} \\
+    验证集 & 800 & 100 & 固定单视角 \code{view\_00} & \code{[2048, 3]}（347～2,038） & \code{[16384, 3]} \\
+    测试集 & 1,200 & 150 & 固定单视角 \code{view\_00} & \code{[2048, 3]}（488～2,043） & \code{[16384, 3]} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+残缺输入加载至固定 2,048 点时，若原始点数大于 2,048 则按确定性种子无放回随机采样抽取 2,048 点，若有效点数不足 2,048（PCN 残缺点云均属此情形）则在尾部以 $(0, 0, 0)$ 补零；完整真值恒定为 16,384 点，直接读取无需重采样。训练阶段保留随机置换与随机镜像增广；验证、测试与推理阶段采用按 \code{(taxonomy\_id, model\_id, view\_id)} 经 SHA-256 派生的确定性采样，确保 7 组模型读取完全一致的输入点集与有效点掩码。实验开始前，小组已修正原 PoinTr 仓库 7 份 PCN 配置将验证集误指向测试集的划分缺陷，保证模型选择完全在独立验证集上进行。
+
+\subsection{六项评价指标与统一口径约定}
+
+设单样本预测点集为 $P = \{p_i\}_{i=1}^{N_P}$，完整真值点集为 $G = \{g_j\}_{j=1}^{N_G}$，单点到另一点集的最近邻欧氏距离记为 $d(p, G) = \min_{g \in G} \|p - g\|_2$ 与 $d(g, P) = \min_{p \in P} \|g - p\|_2$。本文采用六项指标逐样本计算后对 1,200 个测试样本取算术平均，分别衡量表面贴合精度、阈值内覆盖率与全局密度均匀性。
+
+（1）双向 Chamfer 距离（CD-L1、CD-L2）。沿用 PoinTr 基准统一口径，CD-L1 取双向平均欧氏距离的均值，CD-L2 取双向平均平方距离之和，分别反映平均表面贴合偏差与大离群点惩罚：
+\begin{equation}
+  \mathrm{CD\text{-}L1} = \frac{1}{2}\!\left(\frac{1}{N_P}\sum_{p\in P} d(p, G) + \frac{1}{N_G}\sum_{g\in G} d(g, P)\right), \qquad
+  \mathrm{CD\text{-}L2} = \frac{1}{N_P}\sum_{p\in P} d^2(p, G) + \frac{1}{N_G}\sum_{g\in G} d^2(g, P).
+\end{equation}
+
+（2）阈值命中指标（Precision、Recall、F-score@1\%）。在归一化坐标系下取严格阈值 $\tau = 0.01$，分别度量预测点落在真值表面的精确率、真值表面被预测覆盖的召回率及其调和平均（二者同为 0 时约定 F-score 为 0）：
+\begin{equation}
+  \begin{gathered}
+    \mathrm{Precision} = \frac{1}{N_P}\sum_{p\in P}\mathbf{1}[d(p, G) < \tau], \qquad
+    \mathrm{Recall} = \frac{1}{N_G}\sum_{g\in G}\mathbf{1}[d(g, P) < \tau], \\
+    \mathrm{F\text{-}score@1\%} = \frac{2\,\mathrm{Precision}\,\mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}.
+  \end{gathered}
+\end{equation}
+
+（3）近似最优传输距离（近似 EMD）。采用熵正则 CUDA 近似求解器（$\varepsilon = 0.005$，迭代 100 次）求解近乎一一对应的最小传输匹配，输出匹配点对未平方的平均欧氏距离，用于评估点云全局密度分布的均匀性。
+
+全文采用统一评测与展示口径：所有测试定量表均遵循 PoinTr 官方规则，计算 CD-L1 与 CD-L2 时过滤 $x + y + z = 0$ 点，Precision、Recall、F-score 与近似 EMD 全点参与；表中 CD-L1、CD-L2 与近似 EMD 均乘以 1,000 展示（越低越好），F-score、Precision 与 Recall 保持 0～1 原尺度（越高越好）；早期三基线（FoldingNet、PCN、PoinTr）的训练验证曲线保留未滤零历史记录，第~\ref{subsec:zero_filter} 节的定量验证表明该开关对非输入拼接型模型的影响低于 $10^{-5}$，所有跨模型结论均以统一滤零测试结果为准。
+
+\subsection{统一评估与可视化管线}
+
+为保证 7 组模型在多卡与多次复测间严格可比，全组构建了统一的实验追踪、评测与离线渲染管线（完整代码、配置与产物归档见项目仓库 \url{https://github.com/travellingsheep/Deep-Learning-based-3D-Point-Cloud-Completion}）。训练阶段自动归档生效配置快照、完整日志与逐轮历史；评估阶段通过统一的纯 Torch/CUDA 指标模块（已适配逐样本评测批次维度）同步输出逐样本六项指标表、类别汇总表与包含有效点掩码的归档点云；离线渲染脚本直接读取归档产物生成同视角三联对比图与双向局部误差图，并经自动化单元测试与产物一致性校验确保数据完整可靠。
+
+% ==================== 3 三大基础模型：架构演进与基线复现 ====================
+\section{三大基础模型：架构演进与基线复现}
+
+本章基于 PoinTr 开源仓库默认配置复现 FoldingNet、PCN 与 PoinTr 三代经典模型，系统分析输入表征与点生成范式的演进脉络。
+
+\subsection{FoldingNet（CVPR 2018）：单阶段二维网格折叠}
+
+FoldingNet\upcite{yang2018foldingnet} 通过两次共享多层感知机（MLP）折叠操作，将一张固定的二维平面网格连续形变为三维物体表面。原论文先在输入点云上构建 $k = 16$ 近邻图，计算逐点 $3 \times 3$ 局部协方差并经两层图池化聚合得到 512 维全局特征 $\bm{z}$，随后将二维网格坐标 $\bm{u}_i$ 与 $\bm{z}$ 拼接完成两次形变映射：
+\begin{equation}
+  \bm{p}_i^{(1)} = f_1([\bm{u}_i, \bm{z}]), \qquad
+  \widehat{\bm{p}}_i = f_2([\bm{p}_i^{(1)}, \bm{z}]), \qquad
+  \widehat{P} = \{\widehat{\bm{p}}_i\}_{i=1}^{M}.
+\end{equation}
+两次折叠均保持点数 $M$ 不变，属于单阶段生成范式。本节采用的仓库基线将编码器替换为 PCN 式逐点 MLP 加全局池化（1,024 维），并将网格扩展至 $128 \times 128$ 以输出 16,384 点（表~\ref{tab:folding_diff}）；恢复原论文图编码器与损失函数的受控对比见第~\ref{subsec:orig_folding} 节。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{FoldingNet 原论文与仓库基线版的核心配置差异}
+  \label{tab:folding_diff}
+  \footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    对比项 & FoldingNet 原论文（CVPR 2018） & 本节仓库基线版 \\
+    \midrule
+    学习任务 & 完整点云自编码重建 & 2,048 点残缺输入到 16,384 点补全 \\
+    编码器 & $k=16$ 局部协方差 + 两层图池化（512 维） & PCN 逐点 MLP + 全局最大池化（1,024 维） \\
+    解码网格 & $45 \times 45$（输出 2,025 点） & $128 \times 128$（输出 16,384 点） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+模型在单张 RTX 3090 上以 CD-L2 损失使用 Adam 优化器训练 150 轮（批大小 32，初始学习率 $10^{-4}$，每 50 轮减半），前 20 轮收敛最快，第 146 轮取得最低验证集 CD-L1（11.9147）。在测试集上，仓库版 FoldingNet 的主要瓶颈是表面覆盖不足：平均 Precision 达 0.7282，而 Recall 仅为 0.3474，1,200 例中有 1,064 例（88.7\%）的 Precision 高于 Recall，导致平均 F-score@1\% 仅 0.4344。对于飞机等连续主体，单张网格尚能贴合主要轮廓；但面对六臂吊灯（\code{03636649/fcd263dc...}，CD-L1 = 43.1744，F-score = 0.0214）等多分支拓扑时，连续二维网格难以在不产生过渡噪点的前提下分配至多条细长支臂，因而出现局部点堆积与远端部件大面积漏补。
+
+\subsection{PCN（3DV 2018）：粗细两阶段解耦范式}
+
+PCN\upcite{yuan2018pcn} 将整体结构布局与局部表面拟合解耦为两个阶段。编码器通过两级共享 MLP 与最大池化融合局部逐点特征与全局上下文，提取 1,024 维全局形状向量 $v$：
+\begin{equation}
+  h_i = \phi_1(x_i), \qquad g = \max_i h_i, \qquad v = \max_i \phi_2([h_i, g]).
+\end{equation}
+解码阶段首先由全连接网络将 $v$ 映射为 1,024 个粗点 $q_i$，随后为每个粗点共享定义在 $[-0.05, 0.05]^2$ 上的 $4 \times 4$ 局部网格坐标 $s_j$，预测三维局部偏移得到 16,384 个细点：
+\begin{equation}
+  p_{ij} = q_i + \mathrm{MLP}([v, q_i, s_j]), \qquad j = 1, \ldots, 16.
+\end{equation}
+本节基线沿用仓库默认配置（粗细阶段均为 CD-L2、权重 1:1、开启 BatchNorm），在单张 RTX 3090 上使用 Adam 训练 150 轮（批大小 32，初始学习率 $10^{-4}$，每 50 轮减半），第 150 轮取得最优验证成绩。
+
+相比 FoldingNet，PCN 以 Precision 降低 12.46 个百分点（由 0.7282 降至 0.6036）换取 Recall 提高 27.37 个百分点（由 0.3474 升至 0.6211）。由于调和平均 $F = 2 / (1/P + 1/R)$ 对较低分量高度敏感，覆盖短板缓解后，测试集平均 F-score@1\% 提高 16.88 个百分点（由 0.4344 升至 0.6032），近似 EMD 降低 26.6\%（由 53.6606 降至 39.3608）。
+
+然而，PCN 解码器仅接收单一全局向量，原始输入点坐标未直通最终输出，在类内形态稀少的异形物体上仍易丢失已观测结构。如图~\ref{fig:pcn_fail} 所示，异形灯样本（\code{03636649/8e34bb55...}，1,555 个有效输入点）的左侧双环与右端弯钩在输入中清晰可辨，模型预测却在横向连接杆周围生成大量离散噪点，Precision 降至 0.0819，Recall 仅 0.3168（CD-L1 = 44.1556）。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig3_1.png}
+  \caption{PCN 基线失败案例三联图（灯 \code{03636649/8e34bb5570f790b0796c584ff1fcf56d}，视角 \code{00}；全文三联图统一展示左有效输入 Input、中预测 Prediction、右真值 GT，共享相机视角与坐标轴范围）}
+  \label{fig:pcn_fail}
+\end{figure}
+
+\subsection{PoinTr（ICCV 2021）：局部点代理与几何感知 Transformer}
+
+PoinTr\upcite{yu2021pointr} 将三维点云补全建模为点集到点集的序列翻译问题，以多组局部点代理取代单一全局编码瓶颈。在编码阶段，模型通过最远点采样（FPS）与轻量 DGCNN 提取 128 个兼具坐标与局部几何特征的点代理；在 Transformer 编解码器的首层（\code{knn\_layer = 1}），并行执行全局语义自注意力与基于三维 kNN（$k = 8$）的局部几何聚合分支，其余层执行全局语义自注意力。
+
+在解码与点生成阶段，模型先由编码代理预测 224 个粗查询中心并融合全局特征构造动态查询，经 8 层解码器自注意力与交叉注意力更新后，每个查询通过 $8 \times 8$ 二维种子局部折叠展开为 64 个细点（共生成 14,336 个缺失点），并与原始 2,048 点输入直接拼接构成 16,384 点最终输出。训练目标采用粗细 1:1 的 CD-L1 损失，其中粗损失作用于 224 个粗中心与 224 个输入 FPS 点组成的 448 点集合。
+
+我们在单张 RTX 3090 上沿用官方配置训练 300 轮（批大小 48，AdamW 优化器，初始学习率 $5 \times 10^{-4}$、权重衰减 $5 \times 10^{-4}$，学习率按 $0.9^{e/21}$ 衰减）。图~\ref{fig:pointr_loss} 展示了粗损失、细损失与总损失的平稳收敛过程，验证集最优权重位于第 298 轮。在测试集上，PoinTr 相对 PCN 实现六项指标全面改善：CD-L1 降低 29.3\%（由 11.0605 降至 7.8183），CD-L2 降低 48.2\%（由 0.4724 降至 0.2447），F-score@1\% 提高 15.88 个百分点（由 0.6032 升至 0.7620），同时 Precision（+0.1887）、Recall（+0.1209）与近似 EMD（由 39.3608 降至 27.5525）同步改善。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{fig3_2.png}
+  \caption{PoinTr（300 epoch）训练阶段的粗损失、细损失与总损失收敛曲线}
+  \label{fig:pointr_loss}
+\end{figure}
+
+输入拼接旁路有效保护了可见细长部件（例如直杆吊灯 \code{bd234f13...} 取得 CD-L1 = 2.8099、F-score = 0.9826），但在大面积完全遮挡区域仍存在一对多结构歧义。图~\ref{fig:pointr_fail} 给出了 PoinTr 全测试集最差样本（沙发 \code{04256520/430d315c...}，CD-L1 = 18.7951，Precision = 0.4966，Recall = 0.3033）：输入几乎仅保留水平底面，上方厚重 L 形靠背完全不可见。预测结果在底部保持了高密度贴合，但在上方未知区域仅输出低密度离散点集，体现了确定性回归在平均距离损失下对多种可行靠背形态取保守均值的倾向。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig3_3.png}
+  \caption{PoinTr 失败案例三联图（沙发 \code{04256520/430d315cdf5b3ca7963845a6a5eacb6c}，视角 \code{00}），展现已知底面高保真与未知靠背区域呈低密度离散点集的特征}
+  \label{fig:pointr_fail}
+\end{figure}
+
+\subsection{三代范式横向对比与跨代视觉演进}
+
+表~\ref{tab:three_gen} 与图~\ref{fig:three_val} 汇总了三大基础模型在表征范式、训练收敛趋势与统一测试集六项指标上的演进规律。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{三大基础模型在输入表征、生成范式与统一测试集（1,200 样本）六项指标上的演进对比}
+  \label{tab:three_gen}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lllrrrrrr}
+    \toprule
+    演进阶段与模型 & 输入表征 & 补全生成范式 & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score$\uparrow$ & Prec.$\uparrow$ & Rec.$\uparrow$ & EMD$\downarrow$ \\
+    \midrule
+    第一代：FoldingNet（ep 146） & 单一全局向量（1,024 维） & 单张 $128\times 128$ 二维网格两次形变 & 11.9601 & 0.4974 & 0.4344 & 0.7282 & 0.3474 & 53.6606 \\
+    第二代：PCN（ep 150） & 单一全局向量（两层 PointNet） & 1,024 粗点 + $4\times 4$ 局部网格解耦 & 11.0605 & 0.4724 & 0.6032 & 0.6036 & 0.6211 & 39.3608 \\
+    第三代：PoinTr（ep 298） & 128 个多局部点代理序列 & 几何感知 Transformer + 拼接输入 & \textbf{7.8183} & \textbf{0.2447} & \textbf{0.7620} & \textbf{0.7923} & \textbf{0.7420} & \textbf{27.5525} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{fig3_4.png}
+  \caption{三个初始基线在训练期间的验证集 CD-L1 与 F-score@1\% 变化曲线}
+  \label{fig:three_val}
+\end{figure}
+
+为在同一几何复杂度下直观检验三代范式的能力差异，图~\ref{fig:chair_three} 与表~\ref{tab:chair_three} 对比了同时包含靠背、多根细腿与弧形横撑的复杂椅子样本（\code{03001627/e2acc4d276fda3d77d70172a29ade99a}，1,453 个有效输入点）。三代模型呈现清晰的阶梯演进：FoldingNet 将点云聚团于局部主体导致严重漏补（Recall = 0.1315）；PCN 借助粗点云恢复了四腿与椅背的整体轮廓（Recall 升至 0.5587），但细杆周围存在较多发散噪点（Precision = 0.2778）；PoinTr 依托局部点代理与几何注意力同步实现了高覆盖与高贴合（Precision = 0.8650，Recall = 0.8767），准确还原了细腿与弧形横撑的空间连接关系。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig3_5.png}
+  \caption{复杂椅子样本（\code{03001627/e2acc4d276fda3d77d70172a29ade99a}，视角 \code{00}）的三基线同视角补全对比}
+  \label{fig:chair_three}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{复杂椅子样本（\code{e2acc4d276fda3d77d70172a29ade99a}）的三基线定量指标与视觉演进特征}
+  \label{tab:chair_three}
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrrrl}
+    \toprule
+    模型（checkpoint） & CD-L1$\downarrow$ & F-score$\uparrow$ & Precision$\uparrow$ & Recall$\uparrow$ & 跨代视觉特征 \\
+    \midrule
+    FoldingNet（ep 146） & 16.8991 & 0.2298 & \textbf{0.9099} & 0.1315 & 点云聚集于局部主体，细腿与下方横撑大面积缺失 \\
+    PCN（ep 150） & 15.5836 & 0.3711 & 0.2778 & 0.5587 & 粗框架轮廓完整，细杆周围存在较多发散噪点 \\
+    PoinTr（ep 298） & \textbf{5.5631} & \textbf{0.8708} & 0.8650 & \textbf{0.8767} & 精准重建多根细腿与弧形横撑连接，精度与覆盖同步提升 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==================== 4 基准审计、受控机制消融与前沿强基线拓展 ====================
+\section{基准审计、受控机制消融与前沿强基线拓展}
+
+完成基础复现后，本地仓库版 PCN 成绩（11.0605）与原论文报告值（9.64）存在明显差距，而仓库版 FoldingNet（11.9601）却低于 PoinTr 原论文表格中的 14.31。逐行审计开源代码库与原论文后，我们在评测口径、网络实现与论文表格中定位了多处关键偏差，并据此开展了四组对照与拓展实验。
+
+\subsection{评测口径审计、实现偏移与原论文数据核查}
+
+\subsubsection{零点过滤（\texorpdfstring{$x + y + z = 0$}{x + y + z = 0}）的非对称影响}
+\label{subsec:zero_filter}
+
+PoinTr 官方评测脚本默认启用 \code{ignore\_zeros = True}（当 \code{batch\_size = 1} 时仅保留满足 $x + y + z \neq 0$ 的点计算 CD）。在完全相同的测试权重上切换该开关，定量结果见表~\ref{tab:zero_filter}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{零点过滤开关对三基线测试集 CD 的非对称影响（其余四项均不滤零，数值恒定）}
+  \label{tab:zero_filter}
+  \footnotesize
+  \begin{tabular}{llrr}
+    \toprule
+    模型（同 checkpoint） & 零点过滤开关 & CD-L1 $\times 1000\downarrow$ & CD-L2 $\times 1000\downarrow$ \\
+    \midrule
+    PCN（ep 150） & 关闭（全点参与） & 11.060547 & 0.472361 \\
+    PCN（ep 150） & 开启（$x+y+z \neq 0$） & 11.060548 & 0.472361 \\
+    FoldingNet（ep 146） & 关闭（全点参与） & 11.960091 & 0.497377 \\
+    FoldingNet（ep 146） & 开启（$x+y+z \neq 0$） & 11.960100 & 0.497378 \\
+    PoinTr（ep 298） & 关闭（全点参与） & 8.864788 & 0.501568 \\
+    PoinTr（ep 298） & 开启（$x+y+z \neq 0$） & \textbf{7.818270} & \textbf{0.244717} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这种非对称性源于模型输出构造机制的差异。PCN 残缺输入的有效点数中位数不足 1,000，加载至 2,048 点时尾部填充了大量 $(0, 0, 0)$ 占位点；PoinTr 将原始输入直接拼接到 16,384 最终输出中，未滤零时这些位于物体内部原点的占位点直接拉高最近邻距离，导致 CD-L1 虚高 1.05、CD-L2 翻倍（由 0.2447 升至 0.5016）。
+
+相反，PCN、FoldingNet 与 AdaPoinTr 的全部输出点均由解码器连续回归生成，落于 $x + y + z = 0$ 超平面的概率极低，开关前后 CD-L1 变动低于 $10^{-5}$（相对误差 $< 10^{-6}$）。因此，非拼接模型的验证曲线可直接跨组比较，而包含 PoinTr 的所有跨模型评测均须统一开启滤零口径。
+
+\subsubsection{开源实现偏移与原论文 Table 3 数据异常核查}
+
+逐文件比对 PoinTr 官方仓库\upcite{pointr_repo} 与 PCN\upcite{yuan2018pcn}、FoldingNet\upcite{yang2018foldingnet} 原论文及原始实现，共定位三处核心实现偏移（表~\ref{tab:impl_drift}）。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{PoinTr 开源仓库与 PCN、FoldingNet 原论文实现的三处核心偏移}
+  \label{tab:impl_drift}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{llXXl}
+    \toprule
+    涉及模型 & 差异维度 & 原论文 / 官方原版实现 & PoinTr 仓库实现 & 对应章节 \\
+    \midrule
+    PCN & 损失与权重 & 粗细均采用 CD-L1；细损失权重 $\alpha$ 分阶段递增（$0.01 \to 0.1 \to 0.5 \to 1$） & 改为 CD-L2 且粗细权重全程固定 1:1 & 第~\ref{subsec:pcn_ablation} 节 \\
+    PCN & 归一化层 & 官方 PCN-CD 默认不启用 BatchNorm（\code{bn = None}） & 在编码器与细解码器卷积后额外加入 4 处 \code{BatchNorm1d} & 第~\ref{subsec:pcn_ablation} 节 \\
+    FoldingNet & 编码器与损失 & $k = 16$ 局部协方差图编码器（512 维）+ 无 BN 两次折叠 + \code{cd\_l1\_max} 损失 & 替换为 PCN 逐点 MLP 编码器（1,024 维）+ 带 BN 解码器 + CD-L2 & 第~\ref{subsec:orig_folding} 节 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+核对文献基准数据时，我们还发现 PoinTr 原论文\upcite{yu2021pointr} 第 7 页 Table 3 中存在一处数据录入异常（表~\ref{tab:table3_audit}）。由于 PCN 测试集 8 个类别均严格包含 150 个样本，全测试集 Avg 应等于 8 类指标的算术平均。验算表明，FoldingNet 与 PoinTr 两行完全吻合，唯独 PCN 一行的 8 类算术均值高达 11.27，与表中报告的 Avg = 9.64 偏差 1.63。症结在于 Cabinet 列被误录为异常高值 22.70（正常量级约 10.6）；同期 Table 4 中 Model A 的 F-Score@1\% 亦存在 67.82 与其余行 0.713～0.745 量纲不一的排版疏漏。这表明跨文献精度比对须回溯原始论文与统一评测脚本逐项验算。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{PoinTr 原论文 Table 3 中三行基线的 8 类算术均值验算结果}
+  \label{tab:table3_audit}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lrrrrrrrrrrc}
+    \toprule
+    论文 Table 3 模型行 & 报告 Avg & Air & Cab & Car & Cha & Lam & Sof & Tab & Wat & 8 类算术均值验算 & 差值 \\
+    \midrule
+    FoldingNet\upcite{yang2018foldingnet} & 14.31 & 9.49 & 15.80 & 12.61 & 15.55 & 16.41 & 15.97 & 13.65 & 14.99 & $114.47 / 8 = 14.31$ & 0.00 \\
+    PoinTr（原论文）\upcite{yu2021pointr} & 8.38 & 4.75 & 10.47 & 8.68 & 9.39 & 7.75 & 10.93 & 7.78 & 7.29 & $67.04 / 8 = 8.38$ & 0.00 \\
+    PCN\upcite{yuan2018pcn} & 9.64 & 5.50 & \textbf{22.70} & 10.63 & 8.70 & 11.00 & 11.34 & 11.68 & 8.59 & $\mathbf{90.14 / 8 = 11.27}$ & \textbf{+1.63} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{PCN 原版损失恢复与 BatchNorm 单变量消融}
+\label{subsec:pcn_ablation}
+
+针对表~\ref{tab:impl_drift} 中的两处 PCN 实现偏移，我们改写模型代码开展了递进对照（表~\ref{tab:pcn_ablation}）。第一阶段在 PCN\_bn 中恢复原版 CD-L1 与渐进权重调度：
+\begin{equation}
+  \mathcal{L} = \mathrm{CD}_{L1}(Q, G) + \alpha(t)\,\mathrm{CD}_{L1}(P, G),
+\end{equation}
+其中 $Q$、$P$、$G$ 分别表示粗点云、细点云与真值点云，随全局训练步数 $t$ 超过 10,000、20,000 与 50,000 步，$\alpha(t)$ 由 0.01 依次增至 0.1、0.5 与 1。第二阶段在完全相同的损失与超参配置下，将编码器与细化网络中的 4 处 \code{BatchNorm1d} 替换为恒等映射，构成严格单变量消融 PCN\_no\_bn。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{PCN 三个版本的训练配置与统一测试集（1,200 样本）六项指标对比}
+  \label{tab:pcn_ablation}
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{llllrrrrrr}
+    \toprule
+    PCN 版本 & 损失与权重调度 & BN & Batch/Epoch & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score$\uparrow$ & Prec.$\uparrow$ & Rec.$\uparrow$ & EMD$\downarrow$ \\
+    \midrule
+    PCN（仓库基线） & CD-L2，固定 1:1 & 开 & 32 / 150 & 11.0605 & 0.4724 & 0.6032 & 0.6036 & 0.6211 & 39.3608 \\
+    PCN\_bn（原版损失） & CD-L1，渐进 $\alpha$ & 开 & 16 / 150 & 10.5769 & 0.4812 & 0.6471 & 0.6194 & \textbf{0.6936} & \textbf{29.2008} \\
+    PCN\_no\_bn（原版损失） & CD-L1，渐进 $\alpha$ & 关 & 16 / 150 & \textbf{9.6996} & \textbf{0.3975} & \textbf{0.6868} & \textbf{0.6955} & \textbf{0.6936} & 30.7560 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2pt}
+  \par\centering\parbox{0.94\textwidth}{\scriptsize 注：仓库内 \code{PCN\_bn.yaml} 与 \code{PCN\_no\_bn.yaml} 默认为 \code{total\_bs = 32}，实际正式训练覆盖为 \code{batch size = 16} 以对齐原论文。}
+\end{table}
+
+\subsubsection{原版 CD-L1 与渐进权重对表面覆盖的作用}
+
+训练初期若粗点尚未就位便施加高权重细化损失，细化网络会被迫持续补偿粗点漂移。图~\ref{fig:pcn_bn_loss} 显示，PCN\_bn 的总损失在第 5、11、27 轮因 $\alpha$ 上调出现三次短暂跃升，随后在第 50 与第 100 轮学习率减半处呈现阶梯式下降。与仓库版 CD-L2 基线相比，恢复原版损失与渐进调度后，Recall 提高 7.25 个百分点（由 0.6211 升至 0.6936），近似 EMD 降低 25.8\%（由 39.3608 降至 29.2008）。图~\ref{fig:pcn_err} 左侧与图~\ref{fig:pcn_coarse} 进一步证实，桌子样本（\code{15c833ae...}）的粗点云真值单向距离已由 32.24 降至 27.84（双向均值由 28.17 降至 26.83，均乘以 1,000），桌面中部漏补区域明显缩小，单样本 Recall 从 0.313 提高至 0.526。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig4_1.png}
+  \caption{PCN\_bn（原版 CD-L1 + 渐进 $\alpha$）训练损失曲线，清晰反映三次 $\alpha$ 上调与学习率减半节点}
+  \label{fig:pcn_bn_loss}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig4_2.png}
+  \caption{同一桌子样本（\code{04379243/15c833aeea88fb19f428c5b66db689e3}，视角 \code{00}）的四联双向局部误差图（色标映射 0.00～0.05 原始欧氏距离，深紫表示高贴合，亮黄表示高误差；左两幅检验 GT$\to$Pred 覆盖度，右两幅检验 Pred$\to$GT 表面贴合度）}
+  \label{fig:pcn_err}
+\end{figure}
+
+\subsubsection{单变量关闭 BatchNorm 的收益与 EMD 权衡}
+
+从第 0 轮至第 150 轮，PCN\_no\_bn 在全部 151 次验证中平均 CD-L1 全程低于 PCN\_bn。测试集逐样本配对中有 966 例（80.5\%）误差下降，整体 CD-L1 由 10.5769 降至 9.6996（降幅 8.3\%，接近原论文 9.636），Precision 提高 7.61 个百分点（由 0.6194 升至 0.6955），Recall 保持 0.6936 不变，F-score@1\% 再增 3.97 个百分点。图~\ref{fig:pcn_err} 右侧显示，关闭 BN 后桌缘高误差点明显收敛，单样本 Precision 由 0.428 升至 0.623。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig4_3.png}
+  \caption{PCN 基线（左）与 PCN\_bn（右）的 1,024 个粗点云对比（深蓝为粗点，浅灰为真值背景）}
+  \label{fig:pcn_coarse}
+\end{figure}
+
+这一现象与三维坐标回归的统计特性密切相关。在混合类别的训练批次中，BN 跨样本与点维度统计通道均值和方差，导致同一物体随同批组合变化产生特征幅值漂移，进而干扰细化网络对绝对三维偏移量的回归。关闭 BN 消除了这种统计干扰，使点云更紧贴真实表面；与此同时，局部区域的点分布更为集中，8 个类别的近似 EMD 均略有上升（总体由 29.2008 升至 30.7560）。
+
+\subsection{FoldingNet 原论文图编码器复现与指标权衡}
+\label{subsec:orig_folding}
+
+为检验图编码器与原始论文损失在残缺补全中的实际表现，我们独立实现了对齐 CVPR 2018 原论文的 OriginalFoldingNet：编码器排除查询点自身取 $k = 16$ 近邻计算局部协方差，并在对称化近邻图上执行两次局部最大池化（输出 512 维特征）；解码器采用无 BN 两次折叠；训练损失按原论文式（1）取逐样本双向平均欧氏距离的最大值：
+\begin{equation}
+  D(P \to G) = \frac{1}{|P|}\sum_{p \in P}\sqrt{\min_{g \in G}\|p - g\|_2^2 + \varepsilon}, \qquad
+  \mathcal{L}_{\mathrm{fold}} = \max\{D(P \to G),\, D(G \to P)\},
+\end{equation}
+其中 $\varepsilon = 10^{-6}$。当预测点聚团于局部表面时，较大的反向距离 $D(G \to P)$ 主导损失梯度，直接驱动网络扩大覆盖范围。模型在 2$\times$RTX 3090 上以全局批大小 96、恒定学习率 $10^{-4}$ 训练 300 轮，第 297 轮验证集 CD-L1 降至最低 12.5896，测试对照结果见表~\ref{tab:orig_folding}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{仓库版 FoldingNet 与独立复现原论文版 OriginalFoldingNet 的配置差异与统一测试指标对照}
+  \label{tab:orig_folding}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lXXl}
+    \toprule
+    对比维度 / 指标 & FoldingNet（仓库版，ep 146） & OriginalFoldingNet（原论文版，ep 297） & 相对变化 \\
+    \midrule
+    编码器与维度 & PCN 逐点 MLP + 全局池化，1,024 维 & KNN（$k=16$）+ $3\times 3$ 局部协方差 + 两层图池化，512 维 & 结构与维度变化 \\
+    解码器与网格 & 两次折叠，带 BN，$[-0.5, 0.5]^2$ & 两次折叠，无 BN，$[-0.3, 0.3]^2$ & 归一化与范围变化 \\
+    损失与超参 & CD-L2；batch 32，StepLR，150 ep & \code{cd\_l1\_max}；batch 96，恒定 lr $10^{-4}$，300 ep & 损失与超参变化 \\
+    \midrule
+    CD-L1 $\times 1000\downarrow$ & \textbf{11.9601} & 13.0543 & +9.1\%（变差） \\
+    CD-L2 $\times 1000\downarrow$ & \textbf{0.4974} & 0.7227 & +45.3\%（变差） \\
+    F-score@1\%$\uparrow$ & 0.4344 & \textbf{0.4841} & +0.0497（变好） \\
+    Precision$\uparrow$ & \textbf{0.7282} & 0.6333 & $-$0.0949（变差） \\
+    Recall$\uparrow$ & 0.3474 & \textbf{0.4204} & +0.0730（变好） \\
+    近似 EMD $\times 1000\downarrow$ & 53.6606 & \textbf{50.8430} & $-$5.3\%（变好） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+逐样本配对表明，1,200 例中有 802 例同时出现 Recall 上升与 Precision 下降：整体 Recall 提高 7.30 个百分点，F-score@1\% 提高 4.97 个百分点，近似 EMD 降低 5.3\%，但 Precision 下降 9.49 个百分点，大偏移离群点使 CD-L1 上升 9.1\%、CD-L2 上升 45.3\%。图~\ref{fig:folding_cmp} 与表~\ref{tab:folding_chair} 的椅子样本（\code{87991eba...}，629 个有效点）直观展现了这一权衡：图编码器版对椅背中央与座面的覆盖更充分（Recall 由 0.2967 升至 0.4907，F-score 由 0.4422 升至 0.5672），同时在座面下方产生了较多悬浮点，导致 CD-L1 从 10.2623 升至 12.5548。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig4_4.png}
+  \caption{椅子样本（\code{03001627/87991eba27985f3a417a8f1d2c94eaf6}，视角 \code{00}）上仓库版与原论文图编码器版 FoldingNet 对比}
+  \label{fig:folding_cmp}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{图~\ref{fig:folding_cmp} 椅子样本（\code{87991eba...}，视角 \code{00}）的定量指标对照}
+  \label{tab:folding_chair}
+  \footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    模型（checkpoint） & Recall$\uparrow$ & Precision$\uparrow$ & F-score@1\%$\uparrow$ & CD-L1 $\times 1000\downarrow$ \\
+    \midrule
+    仓库版 FoldingNet（ep 146） & 0.2967 & \textbf{0.8679} & 0.4422 & \textbf{10.2623} \\
+    OriginalFoldingNet（ep 297） & \textbf{0.4907} & 0.6721 & \textbf{0.5672} & 12.5548 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在极端困难样本上，残缺边界与补零点对局部近邻构图的干扰尤为显著。例如在椅子样本 \code{816d1c51...}（1,951 个有效点集中于单一平面）上，图编码器版在远离真值表面处生成了整块竖直错面，16,384 个预测点中有 13,764 个距真值至少 0.05，使 CD-L1 升至 81.3366（仓库版为 29.6326）。全测试集近邻构图统计进一步显示，在未屏蔽补零点（\code{mask\_zero\_points = false}）时，1,200 例中有 520 例存在 $(0, 0, 0)$ 占位点进入有效点 16 近邻的情况，涉及有效点 4,704 / 1,325,524（约 0.35\%），由此引入的局部协方差失真会在两层图池化中向外传播。
+
+\subsection{AdaPoinTr（TPAMI 2023）：前沿基线、计算图审计与指标分叉}
+
+\subsubsection{方法改进与计算图审计}
+
+AdaPoinTr\upcite{yu2023adapointr} 沿用 PoinTr 的多代理编码与粗细解码框架，引入两项核心改动。其一为输入相关查询筛选：编码器生成 512 个粗候选，与从残缺输入采样的 256 个 FPS 点拼接为 768 个候选，经打分网络 \code{query\_ranking} 选取前 512 个作为解码查询，每个查询展开 32 点直接生成 16,384 最终点云（无原始输入拼接旁路）。其二为辅助去噪监督：训练期额外构造 64 个高斯加噪输入 FPS token 进入解码器，以真值中最近的 32 点作为局部目标计算权重 0.5 的辅助 CD-L1 损失，推理期移除该分支。
+
+深入审计 \code{AdaPoinTr.py} 训练计算图发现：\code{query\_ranking}（$3 \to 256 \to 256 \to 1$ MLP 加 Sigmoid）输出的分数仅传入不可导的 \code{torch.argsort}（降序）以提取前 512 个索引，随后 \code{torch.gather} 索引的是原始坐标，打分结果未进入查询特征或任何损失项。因此，开源实现中的 \code{query\_ranking} 在训练全程无梯度回传，参数保持初始化状态，实际表现为固定随机特征映射诱导的输入相关筛选；模型相对 PoinTr 的性能增益主要来源于 512 查询容量扩展、256 输入 FPS 锚点注入与辅助去噪正则。
+
+\subsubsection{训练动态与定量结果}
+
+模型在 4$\times$RTX 3090 上以分布式数据并行（DDP）与同步 BN 沿用官方仓库配置训练 600 轮（每卡 4 样本、全局批大小 16，6 层编码器、8 层解码器、384 维特征、6 头注意力，AdamW 优化器，初始学习率 $10^{-4}$、权重衰减 $5 \times 10^{-4}$，按 $0.9^{e/21}$ 衰减至末轮 $4.93 \times 10^{-6}$）。图~\ref{fig:ada_val} 与表~\ref{tab:ada_epochs} 展示了四卡全局 800 验证样本上的收敛过程：CD-L1 在前 100 轮快速下降，第 310 轮达到最低点 6.6097；此后训练损失继续降至 0.02163，而验证集 CD-L1 回升 3.15\% 至 6.8178、CD-L2 明显增大，呈现训练后半程轻微过拟合，因而选用第 310 轮权重作为最终测试模型。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{fig4_5.png}
+  \caption{PoinTr 与 AdaPoinTr（4$\times$RTX 3090 全局 800 样本）验证集收敛曲线对比（注：PoinTr 曲线保留早期未滤零口径，其 CD-L1 虚高约 1.05，AdaPoinTr 为滤零口径；同口径精确横向对比见表~\ref{tab:ada_vs_pointr}）}
+  \label{fig:ada_val}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{AdaPoinTr 关键训练轮次的全局验证集指标变化}
+  \label{tab:ada_epochs}
+  \footnotesize
+  \begin{tabular}{rrrrr}
+    \toprule
+    训练轮次 & 训练总损失 & 验证 CD-L1 $\times 1000\downarrow$ & 验证 CD-L2 $\times 1000\downarrow$ & 验证 F-score@1\%$\uparrow$ \\
+    \midrule
+    0 & 0.05224 & 16.2434 & 1.4283 & 0.5324 \\
+    100 & 0.02481 & 6.8698 & \textbf{0.2134} & 0.8184 \\
+    310 & 0.02254 & \textbf{6.6097} & 0.2207 & 0.8445 \\
+    600 & 0.02163 & 6.8178 & 0.2865 & 0.8455 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:ada_vs_pointr} 汇总了 AdaPoinTr（ep 310）与同源基线 PoinTr（ep 298）的测试集对比。本次复现取得 CD-L1 = 6.5184，与原论文报告值 6.53 仅差 0.0116（约 0.18\%），完整对齐论文精度。相对 PoinTr，六项指标全面占优，Precision（+0.0978）与 Recall（+0.0671）同步提升。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{AdaPoinTr 与 PoinTr 在统一测试集（1,200 样本）上的六项总体指标对比}
+  \label{tab:ada_vs_pointr}
+  \footnotesize
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    模型（checkpoint） & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score@1\%$\uparrow$ & Precision$\uparrow$ & Recall$\uparrow$ & 近似 EMD$\downarrow$ \\
+    \midrule
+    PoinTr（ep 298） & 7.8183 & 0.2447 & 0.7620 & 0.7923 & 0.7420 & 27.5525 \\
+    AdaPoinTr（ep 310） & \textbf{6.5184} & \textbf{0.1906} & \textbf{0.8442} & \textbf{0.8901} & \textbf{0.8091} & \textbf{24.1098} \\
+    相对 PoinTr 变化 & $-$16.6\% & $-$22.1\% & +0.0822 & +0.0978 & +0.0671 & $-$12.5\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{逐样本分布、类别分叉与典型案例}
+
+按样本 ID 逐一配对，AdaPoinTr 在 1,128 / 1,200 例（94.0\%）上 CD-L1 低于 PoinTr，仅 72 例略逊（分布于柜子 25 例、灯 13 例、桌子 10 例、沙发 9 例等，平均劣势 0.979）。CD-L1 中位数由 7.67 降至 6.42，第 95 百分位由 12.58 降至 10.86，但最差样本值反由 18.80 升至 21.46。类别上，细长多分支的灯（由 6.7421 降至 5.3292，降幅 21.0\%）与椅子（由 8.4675 降至 6.8443，降幅 19.2\%）受益最为显著。
+
+总体近似 EMD 虽下降 12.5\%，汽车与柜子两个类别的近似 EMD 却劣于 PoinTr：汽车由 26.6592 升至 30.2538（+13.5\%），柜子由 32.7772 升至 33.0992（+1.0\%），而两类的 CD-L1 仍分别改善 12.5\% 与 10.2\%。原因在于重建与去噪损失均基于 CD-L1，未对全表面质量守恒施加显式约束，模型倾向于将更多预测点集中于锐利边缘与可见平面，在大体积多平面物体上引起局部密度堆积，从而抬升最优传输匹配代价。
+
+图~\ref{fig:ada_succ} 展示了 AdaPoinTr 的典型成功案例直杆吊灯（\code{03636649/6c90f922...}，1,046 个有效点），取得 CD-L1 = 1.5043、CD-L2 = 0.0080、F-score = 0.9960、Precision = 0.9921、Recall = 1.0000，细长吊杆、灯罩曲面与底座均饱满连续。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig4_6.png}
+  \caption{AdaPoinTr 成功案例三联图（灯 \code{03636649/6c90f92219fd4ba74719088c8e42c6ab}，视角 \code{00}）}
+  \label{fig:ada_succ}
+\end{figure}
+
+最差失败案例闭合大柜子（\code{02933112/62d67406...}，图~\ref{fig:ada_fail}）则呈现出表面几何锐利但全局拓扑错误的失效特征。该样本的 CD-L1 = 21.4576、CD-L2 = 3.8987、F-score = 0.6288，不仅高于同一样本上的 PoinTr（17.4146，+23.2\%），也超过了 PoinTr 全测试集的最差值；但其 Precision 仍达 0.8009，误差主要来源于 Recall = 0.5176 的覆盖缺失。
+
+三联图与局部误差图显示，输入仅提供 L 形外壳薄板，模型生成了边界清晰、表面致密的半开口错层柜体，遗漏了真值封闭长方体的整块右侧体积。与 PoinTr 在严重遮挡下输出低密度离散点集不同，AdaPoinTr 依托强局部与类别先验生成了一个局部连贯但整体拓扑错误的完整形状。
+
+值得注意的是，AdaPoinTr 的次差失败案例——沙发 \code{04256520/430d315c...}（CD-L1 = 19.7154，详见附录 A.7）同时也是 PCN\_bn、PCN\_no\_bn 与 PoinTr 的全测试集最差样本（附录 A.4–A.6）。该样本的有效输入几乎仅剩一块水平底板，上方非对称 L 形靠背的朝向、厚度与高度信息完全缺失。不同于 FoldingNet 与 PCN 早期基线因全局瓶颈丢失已观测局部几何，此类跨模型共性失败（及上述大柜子案例）本质上源于\textbf{单视角极端遮挡导致的观测信息不足与病态逆问题（ill-posedness）}：仅凭一块平坦底板，即便人类观察者也无法唯一推断真实的立体靠背形态。这表明强基线在单视角确定性回归框架下已触及输入信息本身的可辨识上界，后续需借助多视角线索、显式结构约束或多模态概率生成建模进一步缓解。
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.84\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig4_7a.png}
+    \caption{三联对比图（Input、Prediction 与 GT）}
+  \end{subfigure}
+  \vspace{3pt}
+  \begin{subfigure}[b]{0.72\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig4_7b.png}
+    \caption{双向局部误差图（左：Pred$\to$GT；右：GT$\to$Pred）}
+  \end{subfigure}
+  \caption{AdaPoinTr 失败案例大柜子（\code{02933112/62d67406fb239e21533276a8c0b1c862}，视角 \code{00}）的视觉诊断，展示高精度与低召回并存的局部锐利误补特征}
+  \label{fig:ada_fail}
+\end{figure}
+
+\FloatBarrier
+
+% ==================== 5 七组实验全景汇总与多维诊断 ====================
+\section{七组实验全景汇总与多维诊断}
+
+\subsection{七模型六指标总表与八类别对比}
+
+在统一 1,200 样本测试集上，7 组模型的六项总体指标汇总见表~\ref{tab:all_seven}，分面板全景对比与全组验证收敛见图~\ref{fig:all_panels} 与图~\ref{fig:all_val}，八类别拆分见表~\ref{tab:cls_cd} 与表~\ref{tab:cls_f1}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{七组模型在 PCN 测试集（1,200 样本）上的统一口径六项总体指标汇总}
+  \label{tab:all_seven}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    实验模型 & 最佳 Epoch & CD-L1$\downarrow$ & CD-L2$\downarrow$ & F-score@1\%$\uparrow$ & Precision$\uparrow$ & Recall$\uparrow$ & 近似 EMD$\downarrow$ \\
+    \midrule
+    PCN（仓库旧版 CD-L2, BN 开） & 150 & 11.0605 & 0.4724 & 0.6032 & 0.6036 & 0.6211 & 39.3608 \\
+    PCN\_bn（原版 CD-L1, BN 开） & 150 & 10.5769 & 0.4812 & 0.6471 & 0.6194 & 0.6936 & 29.2008 \\
+    PCN\_no\_bn（原版 CD-L1, BN 关） & 150 & 9.6996 & 0.3975 & 0.6868 & 0.6955 & 0.6936 & 30.7560 \\
+    FoldingNet（仓库 PCN 编码器版） & 146 & 11.9601 & 0.4974 & 0.4344 & 0.7282 & 0.3474 & 53.6606 \\
+    OriginalFoldingNet（原论文图编码器版） & 297 & 13.0543 & 0.7227 & 0.4841 & 0.6333 & 0.4204 & 50.8430 \\
+    PoinTr & 298 & 7.8183 & 0.2447 & 0.7620 & 0.7923 & 0.7420 & 27.5525 \\
+    AdaPoinTr & 310 & \textbf{6.5184} & \textbf{0.1906} & \textbf{0.8442} & \textbf{0.8901} & \textbf{0.8091} & \textbf{24.1098} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig5_1.png}
+  \caption{七组实验六项评价指标分面板横向对比（1,200 例测试集统一口径）}
+  \label{fig:all_panels}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{fig5_2.png}
+  \caption{七组实验训练期间的验证集 CD-L1 与 F-score@1\% 收敛曲线对比}
+  \label{fig:all_val}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{七组模型在 ShapeNet 八类测试样本上的分类 CD-L1（$\times 1000$，$\downarrow$，每类 150 样本）}
+  \label{tab:cls_cd}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    类别 & PCN & PCN\_bn & PCN\_no\_bn & FoldingNet & OriginalFoldingNet & PoinTr & AdaPoinTr \\
+    \midrule
+    飞机 & 6.4847 & 5.9821 & 5.7778 & 8.5715 & 8.3253 & 4.6455 & \textbf{3.5889} \\
+    柜子 & 12.3429 & 11.5266 & 10.6076 & 13.1820 & 14.2175 & 9.8871 & \textbf{8.8811} \\
+    汽车 & 9.7284 & 9.2876 & 9.0113 & 11.0559 & 11.6321 & 8.4705 & \textbf{7.4140} \\
+    椅子 & 12.6746 & 12.3483 & 11.3639 & 13.1904 & 15.9646 & 8.4675 & \textbf{6.8443} \\
+    灯 & 12.8789 & 12.5906 & 10.9155 & 12.9153 & 14.2492 & 6.7421 & \textbf{5.3292} \\
+    沙发 & 13.6067 & 13.2082 & 11.9268 & 13.8239 & 15.8376 & 10.1513 & \textbf{8.3622} \\
+    桌子 & 10.6275 & 9.8268 & 8.8126 & 11.6646 & 12.5916 & 7.1293 & \textbf{5.9811} \\
+    船 & 10.1408 & 9.8451 & 9.1813 & 11.2772 & 11.6168 & 7.0530 & \textbf{5.7461} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{七组模型在 ShapeNet 八类测试样本上的分类 F-score@1\%（$\uparrow$，每类 150 样本）}
+  \label{tab:cls_f1}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    类别 & PCN & PCN\_bn & PCN\_no\_bn & FoldingNet & OriginalFoldingNet & PoinTr & AdaPoinTr \\
+    \midrule
+    飞机 & 0.8446 & 0.8650 & 0.8746 & 0.6943 & 0.7430 & 0.9231 & \textbf{0.9627} \\
+    柜子 & 0.5124 & 0.5975 & 0.6411 & 0.3484 & 0.3743 & 0.6605 & \textbf{0.7328} \\
+    汽车 & 0.6545 & 0.6939 & 0.7027 & 0.4885 & 0.5043 & 0.7218 & \textbf{0.7950} \\
+    椅子 & 0.5109 & 0.5542 & 0.6024 & 0.3225 & 0.3947 & 0.7229 & \textbf{0.8399} \\
+    灯 & 0.5418 & 0.5719 & 0.6422 & 0.3623 & 0.4238 & 0.8237 & \textbf{0.9010} \\
+    沙发 & 0.4541 & 0.4991 & 0.5657 & 0.2939 & 0.3322 & 0.6298 & \textbf{0.7575} \\
+    桌子 & 0.6505 & 0.7126 & 0.7545 & 0.4893 & 0.5485 & 0.8157 & \textbf{0.8975} \\
+    船 & 0.6564 & 0.6824 & 0.7110 & 0.4759 & 0.5516 & 0.7984 & \textbf{0.8670} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在跨类别性能分布上，全测试集排序高度稳定：AdaPoinTr 在全部 8 类的 CD-L1 与 F-score 上居首，PoinTr 居次，对齐原版损失并关闭 BN 的 PCN\_no\_bn 位居第三。几何结构上，左右对称、形态规整的飞机在所有模型中误差最低（AdaPoinTr CD-L1 = 3.5889、F-score = 0.9627）；单视角自遮挡严重、背面先验歧义较大的柜子与沙发误差最高；而细长多分支的灯与椅子从局部点代理与几何注意力中获益最大，灯类 CD-L1 从 PCN\_no\_bn 的 10.9155 降至 PoinTr 的 6.7421 与 AdaPoinTr 的 5.3292（降幅超过 51\%）。
+
+\subsection{逐样本胜率与单一指标局限性}
+
+表~\ref{tab:win_rate} 统计了 7 组模型在 1,200 个共享测试样本上取得各指标唯一最优的样本数，反映出不同架构在次级指标上的行为偏好。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{七组模型在 1,200 个测试样本上各指标严格胜出（唯一最优）样本数统计}
+  \label{tab:win_rate}
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    指标 & PCN & PCN\_no\_bn & PCN\_bn & FoldingNet & OriginalFoldingNet & PoinTr & AdaPoinTr & 并列 \\
+    \midrule
+    CD-L1$\downarrow$ & 1 & 15 & 2 & 3 & 1 & 59 & \textbf{1,119} & 0 \\
+    CD-L2$\downarrow$ & 2 & 32 & 6 & 8 & 1 & 115 & \textbf{1,036} & 0 \\
+    F-score@1\%$\uparrow$ & 2 & 30 & 5 & 0 & 0 & 41 & \textbf{1,122} & 0 \\
+    Precision$\uparrow$ & 0 & 18 & 0 & 174 & 12 & 19 & \textbf{977} & 0 \\
+    Recall$\uparrow$ & 15 & 38 & 141 & 0 & 0 & 95 & \textbf{911} & 0 \\
+    近似 EMD$\downarrow$ & 7 & 40 & \textbf{319} & 7 & 10 & 176 & \textbf{641} & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+AdaPoinTr 在 CD-L1（93.3\%）与 F-score@1\%（93.5\%）上在绝大多数样本中占优（如图~\ref{fig:lamp_grid} 所示，面对双曲面球形灯罩结构，仅 PoinTr 与 AdaPoinTr 完整恢复了球壳与侧圆盘轮廓，其中 AdaPoinTr 边界最为清晰致密）。与此同时，仓库版 FoldingNet 在 Precision 上取得 174 例最优，而在 Recall 与 F-score 上均为 0 例，印证了其将预测点集中于已知局部的倾向；PCN\_bn 在近似 EMD 上取得 319 例最优（26.6\%），在 Recall 上取得 141 例最优，体现出全局点密度分布均匀的优势。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.73\textwidth]{fig5_3.png}
+  \caption{灯类别样本（\code{03636649/185b2436cc0404096ef2faffa907bc32}，视角 \code{00}）的 $3\times 3$ 网格七模型同视角对比（按行依次为 Input、FoldingNet、OriginalFoldingNet；PCN、PCN\_bn、PCN\_no\_bn；PoinTr、AdaPoinTr 与 GT）}
+  \label{fig:lamp_grid}
+\end{figure}
+
+结合第~\ref{subsec:pcn_ablation} 节与第 4.4 节的 EMD 分叉以及逐样本检验可见，单一指标容易对三维几何质量产生误判。图~\ref{fig:sofa_grid} 的沙发样本（\code{04256520/b15fb2dd...}）呈现出典型的 CD-L1 与 F-score 排序倒挂：仓库版 FoldingNet 取得全场最低的 CD-L1（13.5842，低于 PoinTr 的 18.7610 与 AdaPoinTr 的 17.2662），但其 F-score@1\% 仅 0.3083（Recall = 0.1904），大量预测点堆积于沙发局部而缺失完整轮廓；反观 PoinTr（F-score = 0.4189）与 AdaPoinTr（F-score = 0.4616）虽因补全大块缺失区域存在偏移而拉高平均 CD，真实表面覆盖质量显著更高。因此，点云补全评估应结合 CD（平均几何偏差）、F-score/Precision/Recall（阈值覆盖与离群权衡）、近似 EMD（全局密度均匀性）与多视角可视化进行四维联合诊断。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.73\textwidth]{fig5_4.png}
+  \caption{沙发样本（\code{04256520/b15fb2ddfff73f502cf0d9a4f66100ac}，视角 \code{00}）的 $3\times 3$ 网格七模型对比，展示 FoldingNet 的 CD-L1 与 F-score 排序倒挂现象}
+  \label{fig:sofa_grid}
+\end{figure}
+
+\subsection{交互式三维点云诊断平台}
+
+为克服静态二维截图的前景遮挡局限，小组自主开发并上线了纯静态交互式三维点云补全对照网站（在线访问：\url{https://pcn-completion-lab.icybadge4096.chatgpt.site/}，图~\ref{fig:website}）。页面基于 Plotly WebGL 并列呈现有效输入（Input）、模型预测（Prediction）与完整真值（GT），拖动任意一栏即可触发三栏同步旋转、缩放与平移，并支持点大小调节与一键视角重置。网站覆盖 8 类每类 3 例共 24 个代表性样本（合计 216 份二进制点云），完整保留全部 16,384 点，在 7 组模型间切换时锁定相机视角与统一坐标范围，并在底部实时联动展示该样本的 CD-L1 $\times$1000、F-score、Precision 与 Recall 测试评分。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{fig5_5.png}
+  \caption{交互式三维点云补全对照网站实际运行界面截图}
+  \label{fig:website}
+\end{figure}
+
+% ==================== 6 算力开销、研究取舍与实验局限 ====================
+\section{算力开销、研究取舍与实验局限}
+
+\subsection{算力开销与研究路线取舍}
+
+16,384 点高分辨率补全与 Transformer 及 KNN 图算子的训练开销显著高于常规二维视觉任务。表~\ref{tab:compute} 汇总了 7 组正式实验的硬件配置与训练耗时，累计消耗约 281.1 RTX 3090 GPU-hours（相当于单张 RTX 3090 连续满载近 12 天）。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{七组正式实验的训练硬件与算力消耗统计}
+  \label{tab:compute}
+  \footnotesize
+  \begin{tabular}{lrlrr}
+    \toprule
+    实验模型 & 训练轮数（Epoch） & 硬件配置 & 实际墙钟耗时 & 折算 GPU-hours \\
+    \midrule
+    PCN（旧版 CD-L2, BN 开） & 150 & 1$\times$ RTX 3090 & 约 8.6 小时 & 8.6 \\
+    FoldingNet（仓库版） & 150 & 1$\times$ RTX 3090 & 约 17.0 小时 & 17.0 \\
+    PoinTr & 300 & 1$\times$ RTX 3090 & 约 24.5 小时 & 24.5 \\
+    PCN\_bn（原版 CD-L1, BN 开） & 150 & 1$\times$ RTX 3090 & 约 13.5 小时 & 13.5 \\
+    PCN\_no\_bn（原版 CD-L1, BN 关） & 150 & 1$\times$ RTX 3090 & 约 13.8 小时 & 13.8 \\
+    OriginalFoldingNet（图编码器版） & 300 & 2$\times$ RTX 3090 & 约 17.2 小时 & 34.4 \\
+    AdaPoinTr & 600 & 4$\times$ RTX 3090（DDP） & 约 42.3 小时 & 169.3 \\
+    \midrule
+    合计 & --- & RTX 3090 & 约 136.9 小时 & 约 281.1 GPU-hours \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在 ShapeNet / PCN 这一规范化单物体合成基准上，四代代表性架构已将重建精度推至高位（CD-L1 降至 6.52，F-score@1\% 达 84.42\%）。综合算力预算与研究产出价值，我们将 281.1 GPU-hours 聚焦于基准实现审计、受控机制消融（PCN 损失与 BN、原论文 FoldingNet 图编码器）、前沿强基线 AdaPoinTr 复现以及多维诊断平台构建，以产出扎实、可复现的机制性结论。
+
+\subsection{实验局限与后续方向}
+
+（1）单随机种子训练。受总算力约束，7 组实验均为单次完整训练，后续可通过多随机种子重复实验估计指标方差。
+
+（2）部分对照存在联合变量。PCN 与 PCN\_bn 之间同时变动了损失度量、渐进权重与批大小（32 $\to$ 16）；FoldingNet 与 OriginalFoldingNet 存在编码器、维度、损失与超参的联合变动，且正式实验未单独消融 \code{mask\_zero\_points}。未来可进一步拆解单因素边际贡献。
+
+（3）跨领域泛化验证。本实验聚焦 ShapeNet / PCN 合成规范化单物体基准，后续可在同一套评估管线上拓展至 KITTI 真实激光雷达稀疏扫描与 ShapeNet-34 未知类别泛化评测。
+
+% ==================== 7 结论与团队分工 ====================
+\section{结论与团队分工}
+
+\subsection{核心结论}
+
+（1）点生成范式演进主导精度上限。在统一 1,200 样本测试集上，从全局二维网格形变（FoldingNet，11.9601 / 0.4344）、粗细两阶段解耦（PCN\_no\_bn，9.6996 / 0.6868）、局部点代理与几何感知 Transformer（PoinTr，7.8183 / 0.7620）到 AdaPoinTr（6.5184 / 0.8442），局部几何表征与显式空间关系建模带来了最显著的精度提升，细长多分支物体受益最为明显。
+
+（2）评测口径与实现细节直接影响实验结论。零点过滤对拼接含补零输入的 PoinTr 影响高达 CD-L1 +1.05 与 CD-L2 翻倍；在 PCN 中恢复原版 CD-L1 渐进损失使 Recall 提高 7.25 个百分点，进一步单变量关闭 4 处 BN 使 CD-L1 再降 8.3\%、Precision 提高 7.61 个百分点；计算图审计揭示开源 AdaPoinTr 中 \code{query\_ranking} 未获梯度更新，模型收益归因须以代码实现为准。
+
+（3）局部图编码器在残缺补全中存在覆盖与离群权衡。原论文版 OriginalFoldingNet 显著提高 Recall（+7.30 个百分点）、F-score@1\%（+4.97 个百分点）与近似 EMD，但残缺边界与补零点近邻干扰拉低了 Precision 并抬高 CD 误差。
+
+（4）多指标联合诊断与三维交互检视不可或缺。CD-L1、F-score@1\% 与近似 EMD 在单样本排序（如沙发倒挂案例）及汽车、柜子类别上存在显著分叉，结合六指标配对统计与交互式三维可视化网站才能客观评估补全质量。
+
+\subsection{团队成员分工}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{团队成员核心分工总表}
+  \label{tab:team}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.4cm}X}
+    \toprule
+    成员 & 核心定位 & 主要工程、实验与报告交付 \\
+    \midrule
+    吕欣阳 & 项目统筹、基线对齐、结果汇总与全稿定稿 & 筛选 PoinTr 基线并核查论文差异，制定前期接口规范并开发数据集探查、曲线与多模型对比分析脚本；修复零点过滤口径并重算统一归档前三基线及七模型全量测试指标；实现原版 PCN 损失与 PCN\_bn / PCN\_no\_bn 对照代码；开发上线交互式三维点云可视化网站；独立完成汇报 PPT 与汇报稿并主答辩；起草实验报告初稿并撰写摘要、第 1、3.4、4.1、5、6、7 章及附录 A/B，负责全稿准确性核查、跨模型失败补充与最终 LaTeX 定稿 \\
+    \addlinespace[2pt]
+    俞舜云 & 运行与可视化基建、原版 FoldingNet 与 AdaPoinTr 实验 & 修正 7 份配置验证集划分并搭建训练追踪与离线案例渲染基建；独立复现对齐 CVPR 2018 原论文的 OriginalFoldingNet、损失函数与单测；运行并归档 AdaPoinTr（4$\times$RTX 3090，600 epoch）完整训练测试结果；撰写第 3.1、4.3 与 4.4.2 节，并负责全组完稿后的报告精简重构、图表重绘与 LaTeX 初版排版 \\
+    \addlinespace[2pt]
+    申乐天 & 多模型训练对照、CUDA 维度修复与结构消融分析 & 修复逐样本 CUDA EMD 批次维度问题并补充单测；完成 6 组模型的训练实验，并整理归档 PCN\_bn、PCN\_no\_bn 与 OriginalFoldingNet 三组对照实验的完整训练记录及测试结果；深入分析 FoldingNet 与 PCN 结构及消融机制，撰写第 2.3（CUDA EMD 小段）、3.2 与 4.2 节；整理答辩潜在提问与核心概念应答要点 \\
+    \addlinespace[2pt]
+    戴益阳 & 评估与测试基建、AdaPoinTr 环境搭建与深度诊断分析 & 实现确定性采样、基于 Torch/CUDA 的统一指标计算、评估与推理流程对齐、结构化产物落盘及自动化测试框架；搭建 AdaPoinTr 可复现训练与测试环境；设计前沿基线对照方向并完成计算图审计与多指标分叉剖析；撰写第 2 章（主体）、3.3、4.4.1 与 4.4.3 节，参与 PPT 审校与问题梳理 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==================== 参考文献 ====================
+\vspace{-6pt}
+\renewcommand{\refname}{\zihao{4}\heiti\bfseries 参考文献}
+\begin{thebibliography}{9}
+  \setlength{\itemsep}{1pt}
+  \footnotesize
+  \bibitem{yang2018foldingnet} Yang Y, Feng C, Shen Y, et al. FoldingNet: Point Cloud Auto-encoder via Deep Grid Deformation[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2018.
+  \bibitem{yuan2018pcn} Yuan W, Khot T, Held D, et al. PCN: Point Completion Network[C]//International Conference on 3D Vision (3DV), 2018.
+  \bibitem{yu2021pointr} Yu X, Rao Y, Wang Z, et al. PoinTr: Diverse Point Cloud Completion with Geometry-Aware Transformers[C]//Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV), 2021.
+  \bibitem{yu2023adapointr} Yu X, Rao Y, Wang Z, et al. AdaPoinTr: Diverse Point Cloud Completion with Adaptive Geometry-Aware Transformers[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 2023 (arXiv:2301.04545).
+  \bibitem{pointr_repo} Yu X. PoinTr Official PyTorch Implementation[EB/OL]. \url{https://github.com/yuxumin/PoinTr}.
+\end{thebibliography}
+
+% ==================== 附录 A ====================
+\clearpage
+\section*{附录 A：七组模型代表性成功与失败案例全览（三联对比图）}
+
+\noindent{\footnotesize 本附录按各模型在 PCN 测试集（1,200 样本，视角 \code{00}）上的逐样本 CD-L1 排序，为全部 7 组模型分别展示 \textbf{表现最优前 3 例（Success \#1--\#3）} 与 \textbf{表现最差前 2 例（Failure \#1--\#2）}，共 35 组三联对比图（遵循正文统一渲染规范：左为有效输入 Input，中为预测 Prediction，右为真值 GT）。\par}
+\vspace{2pt}
+
+\subsection*{A.1 FoldingNet（仓库版，ep 146）}
+{\renewcommand{\appitem}[3]{%
+  \noindent\begin{minipage}{\textwidth}%
+  {\fontsize{7.3pt}{8.8pt}\selectfont\textbf{#1}：#2\par}%
+  \vspace{0.5pt}%
+  {\centering\includegraphics[width=0.74\textwidth]{#3}\par}%
+  \end{minipage}\par\vspace{1.5pt}%
+}
+\appitem{Success \#1（飞机 \code{02691156 / e2116e0b34db656dfca1f1143bb6bc17}）}{CD-L1 = 5.1457，F-score@1\% = 0.8966，Precision = 0.9360，Recall = 0.8604}{app_01.png}
+\appitem{Success \#2（飞机 \code{02691156 / ccfe789ebc77be87e71a4f02883f26bc}）}{CD-L1 = 5.2301，F-score@1\% = 0.8945，Precision = 0.9271，Recall = 0.8641}{app_02.png}
+\appitem{Success \#3（飞机 \code{02691156 / 4b10780b9e0f93f1d32761b337f8b72a}）}{CD-L1 = 5.2368，F-score@1\% = 0.8896，Precision = 0.9289，Recall = 0.8536}{app_03.png}
+\appitem{Failure \#1（灯 \code{03636649 / fcd263dc05862ad1bec3353c29751fdf}）}{CD-L1 = 43.1744，F-score@1\% = 0.0214，Precision = 0.0120，Recall = 0.1008}{app_04.png}
+\appitem{Failure \#2（灯 \code{03636649 / 4aee1567027d9dd14357a62465045ec4}）}{CD-L1 = 34.4003，F-score@1\% = 0.0452，Precision = 0.0295，Recall = 0.0970}{app_05.png}
+}
+
+\clearpage
+\subsection*{A.2 OriginalFoldingNet（原论文图编码器版，ep 297）}
+\appitem{Success \#1（飞机 \code{02691156 / d18f2aeae4146464bd46d022fd7d80aa}）}{CD-L1 = 5.0469，F-score@1\% = 0.9145，Precision = 0.9068，Recall = 0.9223}{app_06.png}
+\appitem{Success \#2（飞机 \code{02691156 / 2a05d684eeb9c1cfae2ca9bb680dd18b}）}{CD-L1 = 5.2532，F-score@1\% = 0.9097，Precision = 0.9023，Recall = 0.9172}{app_07.png}
+\appitem{Success \#3（飞机 \code{02691156 / 3a7e396786751f544c3a35cee92bb95b}）}{CD-L1 = 5.2903，F-score@1\% = 0.9042，Precision = 0.9101，Recall = 0.8983}{app_08.png}
+\appitem{Failure \#1（椅子 \code{03001627 / 816d1c517ef6bf7890a9ce3e4b15521e}）}{CD-L1 = 81.3366，F-score@1\% = 0.0686，Precision = 0.0519，Recall = 0.1013}{app_09.png}
+\appitem{Failure \#2（椅子 \code{03001627 / 1878633a36518ffc19fb4103277a6b93}）}{CD-L1 = 53.0215，F-score@1\% = 0.0446，Precision = 0.0358，Recall = 0.0593}{app_10.png}
+
+\clearpage
+\subsection*{A.3 PCN（仓库旧版 CD-L2, BN 开，ep 150）}
+\appitem{Success \#1（飞机 \code{02691156 / d18f2aeae4146464bd46d022fd7d80aa}）}{CD-L1 = 3.4869，F-score@1\% = 0.9885，Precision = 0.9805，Recall = 0.9965}{app_11.png}
+\appitem{Success \#2（飞机 \code{02691156 / a6aa2281ebfd822e9b2acbfd8323f804}）}{CD-L1 = 3.5052，F-score@1\% = 0.9858，Precision = 0.9767，Recall = 0.9950}{app_12.png}
+\appitem{Success \#3（飞机 \code{02691156 / ccfe789ebc77be87e71a4f02883f26bc}）}{CD-L1 = 3.5294，F-score@1\% = 0.9872，Precision = 0.9816，Recall = 0.9928}{app_13.png}
+\appitem{Failure \#1（灯 \code{03636649 / 8e34bb5570f790b0796c584ff1fcf56d}）}{CD-L1 = 44.1556，F-score@1\% = 0.1302，Precision = 0.0819，Recall = 0.3168}{app_14.png}
+\appitem{Failure \#2（灯 \code{03636649 / 169d73f18f7b17bb4a6ecce2eeb45768}）}{CD-L1 = 38.6780，F-score@1\% = 0.1024，Precision = 0.0605，Recall = 0.3311}{app_15.png}
+
+\clearpage
+\subsection*{A.4 PCN\_bn（原版 CD-L1 + 渐进 $\alpha$, BN 开，ep 150）}
+\appitem{Success \#1（飞机 \code{02691156 / a6aa2281ebfd822e9b2acbfd8323f804}）}{CD-L1 = 2.8152，F-score@1\% = 0.9964，Precision = 0.9941，Recall = 0.9987}{app_16.png}
+\appitem{Success \#2（飞机 \code{02691156 / ccfe789ebc77be87e71a4f02883f26bc}）}{CD-L1 = 2.8633，F-score@1\% = 0.9939，Precision = 0.9936，Recall = 0.9943}{app_17.png}
+\appitem{Success \#3（飞机 \code{02691156 / c47a2cb459ab849c493ab0b98cb45d3}）}{CD-L1 = 2.8766，F-score@1\% = 0.9944，Precision = 0.9924，Recall = 0.9964}{app_18.png}
+\appitem{Failure \#1（沙发 \code{04256520 / 430d315cdf5b3ca7963845a6a5eacb6c}）}{CD-L1 = 45.9458，F-score@1\% = 0.2359，Precision = 0.1959，Recall = 0.2965}{app_19.png}
+\appitem{Failure \#2（灯 \code{03636649 / 169d73f18f7b17bb4a6ecce2eeb45768}）}{CD-L1 = 36.8500，F-score@1\% = 0.1505，Precision = 0.0933，Recall = 0.3895}{app_20.png}
+
+\clearpage
+\subsection*{A.5 PCN\_no\_bn（原版 CD-L1 + 渐进 $\alpha$, BN 关，ep 150）}
+\appitem{Success \#1（飞机 \code{02691156 / ccfe789ebc77be87e71a4f02883f26bc}）}{CD-L1 = 2.7429，F-score@1\% = 0.9956，Precision = 0.9957，Recall = 0.9955}{app_21.png}
+\appitem{Success \#2（飞机 \code{02691156 / a2de53a5de7ea01dd01b5600c06c528d}）}{CD-L1 = 2.7545，F-score@1\% = 0.9950，Precision = 0.9952，Recall = 0.9948}{app_22.png}
+\appitem{Success \#3（飞机 \code{02691156 / d18f2aeae4146464bd46d022fd7d80aa}）}{CD-L1 = 2.7824，F-score@1\% = 0.9974，Precision = 0.9968，Recall = 0.9979}{app_23.png}
+\appitem{Failure \#1（沙发 \code{04256520 / 430d315cdf5b3ca7963845a6a5eacb6c}）}{CD-L1 = 42.2528，F-score@1\% = 0.3315，Precision = 0.3370，Recall = 0.3261}{app_24.png}
+\appitem{Failure \#2（灯 \code{03636649 / 169d73f18f7b17bb4a6ecce2eeb45768}）}{CD-L1 = 28.6725，F-score@1\% = 0.2354，Precision = 0.1664，Recall = 0.4019}{app_25.png}
+
+\clearpage
+\subsection*{A.6 PoinTr（ep 298）}
+\appitem{Success \#1（灯 \code{03636649 / bd234f132e160fad8f045e3f1e9c8518}）}{CD-L1 = 2.8099，F-score@1\% = 0.9826，Precision = 0.9677，Recall = 0.9979}{app_26.png}
+\appitem{Success \#2（飞机 \code{02691156 / 4b10780b9e0f93f1d32761b337f8b72a}）}{CD-L1 = 2.9176，F-score@1\% = 0.9960，Precision = 0.9927，Recall = 0.9993}{app_27.png}
+\appitem{Success \#3（飞机 \code{02691156 / e777a6a46ae240a7bd46d022fd7d80aa}）}{CD-L1 = 2.9185，F-score@1\% = 0.9491，Precision = 0.9113，Recall = 0.9903}{app_28.png}
+\appitem{Failure \#1（沙发 \code{04256520 / 430d315cdf5b3ca7963845a6a5eacb6c}）}{CD-L1 = 18.7951，F-score@1\% = 0.3766，Precision = 0.4966，Recall = 0.3033}{app_29.png}
+\appitem{Failure \#2（沙发 \code{04256520 / b15fb2ddfff73f502cf0d9a4f66100ac}）}{CD-L1 = 18.7610，F-score@1\% = 0.4189，Precision = 0.5959，Recall = 0.3229}{app_30.png}
+
+\clearpage
+\subsection*{A.7 AdaPoinTr（ep 310）}
+\appitem{Success \#1（灯 \code{03636649 / 6c90f92219fd4ba74719088c8e42c6ab}）}{CD-L1 = 1.5043，F-score@1\% = 0.9960，Precision = 0.9921，Recall = 1.0000}{app_31.png}
+\appitem{Success \#2（灯 \code{03636649 / ec0979097f7c811922a520e8315099fb}）}{CD-L1 = 1.9646，F-score@1\% = 0.9987，Precision = 0.9974，Recall = 1.0000}{app_32.png}
+\appitem{Success \#3（灯 \code{03636649 / 3469cdf83a3cba1f35836c728d324152}）}{CD-L1 = 2.0334，F-score@1\% = 0.9970，Precision = 0.9940，Recall = 1.0000}{app_33.png}
+\appitem{Failure \#1（柜子 \code{02933112 / 62d67406fb239e21533276a8c0b1c862}）}{CD-L1 = 21.4576，F-score@1\% = 0.6288，Precision = 0.8009，Recall = 0.5176}{app_34.png}
+\appitem{Failure \#2（沙发 \code{04256520 / 430d315cdf5b3ca7963845a6a5eacb6c}）}{CD-L1 = 19.7154，F-score@1\% = 0.4117，Precision = 0.6000，Recall = 0.3134}{app_35.png}
+
+% ==================== 附录 B ====================
+\clearpage
+\section*{附录 B：其余五组模型训练损失曲线}
+
+\noindent{\footnotesize 正文已分别于图~\ref{fig:pointr_loss}（PoinTr）与图~\ref{fig:pcn_bn_loss}（PCN\_bn）展示两组代表性训练损失曲线；为便于完整追溯全部 7 组实验的优化过程，本附录依据原始 \code{training\_history.csv} 统一重绘其余 5 组模型的训练损失曲线（图~B-1）。其中，FoldingNet 仓库版为单阶段输出（总损失为单输出 CD-L2 的两倍）；OriginalFoldingNet 按原论文采用 \code{cd\_l1\_max} 损失；PCN\_no\_bn 与正文 PCN\_bn 同呈三次 $\alpha$ 上调跃升与学习率减半阶梯；AdaPoinTr 由重建损失（粗细 CD-L1 之和）与 0.5 倍去噪辅助损失构成，其训练总损失在第 310 轮最优验证节点后仍持续平缓下降，与表~\ref{tab:ada_epochs} 及图~\ref{fig:ada_val} 所示验证集轻微过拟合相互印证。\par}
+\vspace{8pt}
+
+\begin{center}
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{app_loss_foldingnet.png}
+    \vspace{2pt}
+    {\footnotesize (a) FoldingNet（仓库版，CD-L2，150 ep）\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{app_loss_orig_foldingnet.png}
+    \vspace{2pt}
+    {\footnotesize (b) OriginalFoldingNet（原论文图编码器版，\code{cd\_l1\_max}，300 ep）\par}
+  \end{minipage}
+
+  \vspace{10pt}
+
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{app_loss_pcn.png}
+    \vspace{2pt}
+    {\footnotesize (c) PCN（仓库旧版 CD-L2，BN 开，150 ep）\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{app_loss_pcn_no_bn.png}
+    \vspace{2pt}
+    {\footnotesize (d) PCN\_no\_bn（原版 CD-L1 + 渐进 $\alpha$，BN 关，150 ep）\par}
+  \end{minipage}
+
+  \vspace{12pt}
+
+  \begin{minipage}[t]{0.78\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{app_loss_adapointr.png}
+    \vspace{2pt}
+    {\footnotesize (e) AdaPoinTr（4$\times$RTX 3090 DDP，CD-L1 重建 + 0.5$\times$去噪辅助损失，600 ep）\par}
+  \end{minipage}
+
+  \vspace{8pt}
+  {\small{\heiti\bfseries 图 B-1}\quad 其余五组正式实验训练阶段的损失收敛曲线汇总\par}
+\end{center}
+
+\end{document}
